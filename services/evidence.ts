@@ -21,14 +21,18 @@ const buildSearchQuery = (
 };
 
 const trustedSources = [
-  "reuters",
-  "ap news",
-  "bbc",
-  "associated press",
-  "afp",
-  "the guardian",
-  "al jazeera",
-  "cnn",
+  "pib fact check",
+  "boom live",
+  "alt news",
+  "india today fact check",
+  "ap fact check",
+  "snopes",
+  "politifact",
+   "the hindu",
+   "dd news",
+  "the indian express",
+  "wion",
+  "cnn international"
 ];
 
 const normalizeText = (value: unknown): string | null => {

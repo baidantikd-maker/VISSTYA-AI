@@ -18,6 +18,7 @@ export const GUEST_USER: User = {
   openId: "guest-mode",
   name: "Guest Mode",
   email: null,
+  passwordHash: null,
   loginMethod: "demo",
   role: "user",
   createdAt: new Date(),

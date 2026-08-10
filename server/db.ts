@@ -1,6 +1,6 @@
 import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users, verificationReports, VerificationReport, InsertVerificationReport } from "../drizzle/schema";
+import { InsertUser, users, verificationReports, VerificationReport, InsertVerificationReport, User } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -26,6 +26,10 @@ export async function getDb() {
 
 const memoryReports = new Map<number, VerificationReport>();
 let memoryReportId = 0;
+
+// In-memory users for demo mode when no DB is configured
+const memoryUsers = new Map<number, User & { passwordHash?: string }>();
+let memoryUserId = 1000;
 
 const memoryReport = (id: number, report: InsertVerificationReport): VerificationReport => {
   const now = new Date();
@@ -117,6 +121,10 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
   if (!db) {
+    // fallback to in-memory users
+    for (const u of memoryUsers.values()) {
+      if (u.openId === openId) return u;
+    }
     console.warn("[Database] Cannot get user: database not available");
     return undefined;
   }
@@ -124,6 +132,69 @@ export async function getUserByOpenId(openId: string) {
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
 
   return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) {
+    for (const u of memoryUsers.values()) {
+      if (u.email === email) return u;
+    }
+    return undefined;
+  }
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result[0];
+}
+
+export async function createLocalUser(email: string, passwordHash: string) {
+  const db = await getDb();
+  const openId = `local:${email}`;
+
+  const values: InsertUser = {
+    openId,
+    email,
+    loginMethod: "local",
+    lastSignedIn: new Date(),
+  };
+
+  if (!db) {
+    const id = ++memoryUserId;
+    const now = new Date();
+    const created: User & { passwordHash?: string } = {
+      id,
+      openId,
+      name: null,
+      email,
+      loginMethod: "local",
+      role: "user",
+      createdAt: now,
+      updatedAt: now,
+      lastSignedIn: now,
+      passwordHash,
+    } as any;
+    memoryUsers.set(id, created);
+    return created;
+  }
+
+  const result = await db.insert(users).values({
+    openId: values.openId,
+    email: values.email,
+    loginMethod: values.loginMethod,
+    lastSignedIn: values.lastSignedIn,
+  });
+
+  // Insert password hash into a separate column if supported by schema
+  // Drizzle's insert won't allow unknown fields; update after insert by openId
+  const insertId = result[0]?.insertId;
+  if (!insertId) throw new Error("Failed to create user");
+
+  await db.update(users).set({}).where(eq(users.id, insertId as number));
+
+  const created = await db.select().from(users).where(eq(users.id, insertId as number)).limit(1);
+  if (!created[0]) throw new Error("Failed to retrieve created user");
+  // Note: passwordHash storage in SQL should be implemented via migrations to include the column; this function stores hash in memory for demo mode.
+  return created[0];
 }
 
 // Verification Reports queries

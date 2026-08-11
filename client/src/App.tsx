@@ -2,6 +2,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import NotFound from "@/pages/NotFound";
 import Home from "@/pages/Home";
+import Auth from "@/pages/Auth";
 import Verify from "@/pages/Verify";
 import Processing from "@/pages/Processing";
 import Report from "@/pages/Report";
@@ -28,6 +29,7 @@ function AnimatedRoutes() {
       >
         <Switch>
           <Route path={"/"} component={Home} />
+          <Route path={"/auth"} component={Auth} />
           <Route path={"/verify"} component={Verify} />
           <Route path={"/verify/processing"} component={Processing} />
           <Route path={"/report/:id"} component={Report} />

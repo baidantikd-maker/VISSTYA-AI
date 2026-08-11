@@ -147,13 +147,14 @@ export async function getUserByEmail(email: string) {
   return result[0];
 }
 
-export async function createLocalUser(email: string, passwordHash: string) {
+export async function createLocalUser(email: string, passwordHash: string, name?: string) {
   const db = await getDb();
   const openId = `local:${email}`;
 
   const values: InsertUser = {
     openId,
     email,
+    name: name || null,
     loginMethod: "local",
     lastSignedIn: new Date(),
   };
@@ -164,7 +165,7 @@ export async function createLocalUser(email: string, passwordHash: string) {
     const created: User & { passwordHash?: string } = {
       id,
       openId,
-      name: null,
+      name: name || null,
       email,
       loginMethod: "local",
       role: "user",
@@ -180,6 +181,7 @@ export async function createLocalUser(email: string, passwordHash: string) {
   const result = await db.insert(users).values({
     openId: values.openId,
     email: values.email,
+    name: values.name,
     loginMethod: values.loginMethod,
     lastSignedIn: values.lastSignedIn,
   });

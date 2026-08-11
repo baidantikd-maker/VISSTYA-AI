@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils";
 import { ArrowRight } from "lucide-react";
 import { useEffect } from "react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 const STEPS = [
   {
@@ -109,8 +110,17 @@ function SectionHeading({
 
 export default function Home() {
   const [, setLocation] = useLocation();
+  const { isAuthenticated } = useAuth();
   const { theme } = useTheme();
   const sample = SAMPLE_REPORT_84;
+
+  const handleVerifyClick = () => {
+    if (isAuthenticated) {
+      setLocation("/verify");
+    } else {
+      setLocation("/auth?redirect=/verify");
+    }
+  };
 
   useEffect(() => {
     const els = Array.from(
@@ -163,13 +173,12 @@ export default function Home() {
             Evidence-based verification
           </p>
           <h1
-            className="heading-glow stagger-item mt-5 max-w-4xl text-balance font-serif text-[2.5rem] leading-[1.05] text-[hsl(var(--foreground))] md:text-6xl lg:text-7xl"
+            className="section-title-glow stagger-item mt-4 max-w-4xl text-balance font-serif text-4xl font-normal tracking-tight md:text-6xl lg:text-7xl"
             style={{ animationDelay: "0.08s" }}
           >
-            Don't ask if it's AI.
-            <br />
-            <span className="bg-linear-to-r from-[hsl(213_85%_55%)] via-[hsl(226_70%_48%)] to-[hsl(237_65%_45%)] bg-clip-text text-transparent dark:bg-none dark:text-[hsl(var(--muted))]">
-              Ask if the evidence supports it.
+            Don't trust the image.
+            <span className="block font-sans text-xl font-light text-[hsl(var(--muted))] md:text-3xl lg:text-4xl">
+              Verify the evidence behind it.
             </span>
           </h1>
           <p
@@ -186,7 +195,7 @@ export default function Home() {
           >
             <button
               type="button"
-              onClick={() => setLocation("/verify")}
+              onClick={handleVerifyClick}
               className={
                 theme === "dark"
                   ? "inline-flex h-11 items-center gap-2 rounded-md bg-[hsl(var(--primary))] px-6 text-base font-bold text-[hsl(var(--primary-foreground))] transition-all duration-200 hover:opacity-90 active:scale-[0.98]"
@@ -573,7 +582,7 @@ export default function Home() {
             </h2>
             <button
               type="button"
-              onClick={() => setLocation("/verify")}
+              onClick={handleVerifyClick}
               className={
                 theme === "dark"
                   ? "inline-flex h-11 items-center gap-2 rounded-md bg-[hsl(261_88%_60%)] px-7 text-sm font-medium text-white transition-all duration-200 hover:opacity-90 active:scale-[0.98]"

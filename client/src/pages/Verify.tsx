@@ -4,9 +4,10 @@ import { UploadDropzone } from "@/components/UploadDropzone";
 import { useTheme } from "@/contexts/ThemeContext";
 import { cn } from "@/lib/utils";
 import type { AnalysisInput, ClaimContext, MediaInfo } from "@/mock/types";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { useState } from "react";
+import { ArrowLeft, ArrowRight, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useLocation } from "wouter";
+import { useAuth } from "@/_core/hooks/useAuth";
 
 const PENDING_KEY = "vistai.mock.pending";
 
@@ -31,11 +32,28 @@ export function clearPendingInput() {
 
 export default function Verify() {
   const [, setLocation] = useLocation();
+  const { user, loading, isAuthenticated } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const [step, setStep] = useState<1 | 2>(1);
   const [media, setMedia] = useState<MediaInfo | null>(null);
   const [claim, setClaim] = useState<ClaimContext>({ event: "" });
+
+  useEffect(() => {
+    if (!loading && !isAuthenticated) {
+      setLocation("/auth?redirect=/verify");
+    }
+  }, [loading, isAuthenticated, setLocation]);
+
+  if (loading) {
+    return (
+      <AppShell>
+        <div className="flex items-center justify-center min-h-[60vh]">
+          <Loader2 className="size-8 animate-spin text-[hsl(var(--primary))]" />
+        </div>
+      </AppShell>
+    );
+  }
 
   const canProceedToContext = Boolean(media);
   const canAnalyze = canProceedToContext && claim.event.trim().length > 2;

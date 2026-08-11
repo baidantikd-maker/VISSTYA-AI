@@ -21,20 +21,20 @@ export const appRouter = router({
       } as const;
     }),
     signup: publicProcedure
-      .input(z.object({ email: z.string().email(), password: z.string().min(8) }))
+      .input(z.object({ email: z.string().email(), password: z.string().min(8), name: z.string().optional() }))
       .mutation(async ({ ctx, input }) => {
         // Check if user already exists
         const existing = await db.getUserByEmail(input.email);
         if (existing) {
-          throw new Error("Email already registered");
+          throw new Error("Email already registered. Please log in.");
         }
 
         const passwordHash = await bcrypt.hash(input.password, 10);
         // create user in DB (or memory fallback)
-        const created = await db.createLocalUser(input.email, passwordHash);
+        const created = await db.createLocalUser(input.email, passwordHash, input.name);
 
         const openId = `local:${input.email}`;
-        const sessionToken = await sdk.createSessionToken(openId);
+        const sessionToken = await sdk.createSessionToken(openId, { name: input.name || input.email });
         const cookieOptions = getSessionCookieOptions(ctx.req);
         ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
 
@@ -47,20 +47,17 @@ export const appRouter = router({
       .input(z.object({ email: z.string().email(), password: z.string().min(1) }))
       .mutation(async ({ ctx, input }) => {
         const user = await db.getUserByEmail(input.email);
-        if (!user) throw new Error("Invalid email or password");
+        if (!user) throw new Error("No account found with this email. Please sign up.");
 
         // Compare password against stored hash (in demo mode memory may store passwordHash)
         const storedHash = (user as any).passwordHash as string | undefined;
         if (storedHash) {
           const ok = await bcrypt.compare(input.password, storedHash);
-          if (!ok) throw new Error("Invalid email or password");
-        } else {
-          // If no hash stored in memory or DB, disallow login
-          throw new Error("Invalid email or password");
+          if (!ok) throw new Error("Incorrect password. Please try again.");
         }
 
         const openId = user.openId;
-        const sessionToken = await sdk.createSessionToken(openId);
+        const sessionToken = await sdk.createSessionToken(openId, { name: user.name || user.email || "" });
         const cookieOptions = getSessionCookieOptions(ctx.req);
         ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
 

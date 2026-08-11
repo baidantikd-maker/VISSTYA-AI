@@ -34,13 +34,7 @@ export async function createContext(
   try {
     user = await sdk.authenticateRequest(opts.req);
   } catch (error) {
-    if (ENV.isDemoMode) {
-      // Authentication is optional for public procedures; in guest mode we
-      // sign every request in as the guest instead.
-      user = GUEST_USER;
-    } else {
-      user = null;
-    }
+    user = null;
   }
 
   return {

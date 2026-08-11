@@ -1,121 +1,37 @@
-import { COOKIE_NAME, ONE_YEAR_MS } from "@shared/const";
-import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router, protectedProcedure } from "./_core/trpc";
+import { publicProcedure, router } from "./_core/trpc";
 import { z } from "zod";
 import { runTrustEngine } from "./verification";
-import * as db from "./db";
-import { nanoid } from "nanoid";
-import bcrypt from "bcryptjs";
-import { sdk } from "./_core/sdk";
 
 export const appRouter = router({
   system: systemRouter,
-  auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
-    }),
-    signup: publicProcedure
-      .input(z.object({ email: z.string().email(), password: z.string().min(8) }))
-      .mutation(async ({ ctx, input }) => {
-        // Check if user already exists
-        const existing = await db.getUserByEmail(input.email);
-        if (existing) {
-          throw new Error("Email already registered");
-        }
-
-        const passwordHash = await bcrypt.hash(input.password, 10);
-        // create user in DB (or memory fallback)
-        const created = await db.createLocalUser(input.email, passwordHash);
-
-        const openId = `local:${input.email}`;
-        const sessionToken = await sdk.createSessionToken(openId);
-        const cookieOptions = getSessionCookieOptions(ctx.req);
-        ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
-
-        return {
-          success: true,
-          user: created,
-        } as const;
-      }),
-    login: publicProcedure
-      .input(z.object({ email: z.string().email(), password: z.string().min(1) }))
-      .mutation(async ({ ctx, input }) => {
-        const user = await db.getUserByEmail(input.email);
-        if (!user) throw new Error("Invalid email or password");
-
-        // Compare password against stored hash (in demo mode memory may store passwordHash)
-        const storedHash = (user as any).passwordHash as string | undefined;
-        if (storedHash) {
-          const ok = await bcrypt.compare(input.password, storedHash);
-          if (!ok) throw new Error("Invalid email or password");
-        } else {
-          // If no hash stored in memory or DB, disallow login
-          throw new Error("Invalid email or password");
-        }
-
-        const openId = user.openId;
-        const sessionToken = await sdk.createSessionToken(openId);
-        const cookieOptions = getSessionCookieOptions(ctx.req);
-        ctx.res.cookie(COOKIE_NAME, sessionToken, { ...cookieOptions, maxAge: ONE_YEAR_MS });
-
-        return { success: true, user } as const;
-      }),
-  }),
-
   verification: router({
     /**
-     * Start a verification analysis
-     * Runs all four modules in parallel and stores the result
+     * Start a verification analysis statelessly
+     * Runs Metadata, Vision, Weather, and Evidence analysis, returning a complete VerificationReport.
      */
-    analyze: protectedProcedure
+    analyze: publicProcedure
       .input(
         z.object({
-          mediaUrl: z.string().url(),
+          mediaUrl: z.string().optional(),
+          mediaDataUrl: z.string().optional(),
           mediaType: z.enum(["image", "video"]),
+          mediaFilename: z.string().optional(),
           claimEvent: z.string().optional(),
           claimLocation: z.string().optional(),
-          claimDate: z.date().optional(),
+          claimDate: z.string().optional(),
         })
       )
-      .mutation(async ({ ctx, input }) => {
+      .mutation(async ({ input }) => {
         try {
-          // Run the trust engine
-          const result = await runTrustEngine({
+          const report = await runTrustEngine({
             mediaUrl: input.mediaUrl,
+            mediaDataUrl: input.mediaDataUrl,
             mediaType: input.mediaType,
+            mediaFilename: input.mediaFilename,
             claimEvent: input.claimEvent,
             claimLocation: input.claimLocation,
             claimDate: input.claimDate,
-          });
-
-          // Store the report in database
-          const shareToken = nanoid(32);
-          const report = await db.createVerificationReport({
-            userId: ctx.user.id,
-            mediaUrl: input.mediaUrl,
-            mediaType: input.mediaType,
-            claimEvent: input.claimEvent,
-            claimLocation: input.claimLocation,
-            claimDate: input.claimDate,
-            metadataScore: String(result.metadata.score) as any,
-            visionScore: String(result.vision.score) as any,
-            weatherScore: String(result.weather.score) as any,
-            evidenceScore: String(result.evidence.score) as any,
-            totalScore: String(result.totalScore) as any,
-            statusBand: result.statusBand,
-            metadataFindings: { ...result.metadata.details, findings: result.metadata.findings },
-            visionFindings: { ...result.vision.details, findings: result.vision.findings },
-            weatherFindings: { ...result.weather.details, findings: result.weather.findings, isNotRequired: result.weather.isNotRequired },
-            evidenceFindings: { ...result.evidence.details, findings: result.evidence.findings },
-            summary: result.summary,
-            shareToken,
-            isPublic: "false",
           });
 
           return report;
@@ -124,66 +40,8 @@ export const appRouter = router({
           throw new Error("Verification failed: " + (error instanceof Error ? error.message : "Unknown error"));
         }
       }),
-
-    /**
-     * Get a single verification report by ID
-     */
-    getById: protectedProcedure
-      .input(z.object({ id: z.number() }))
-      .query(async ({ ctx, input }) => {
-        const report = await db.getVerificationReportById(input.id);
-        if (!report) return null;
-        // Check ownership
-        if (report.userId !== ctx.user.id) return null;
-        return report;
-      }),
-
-    /**
-     * Get user's verification history
-     */
-    getHistory: protectedProcedure
-      .input(z.object({ limit: z.number().default(50) }))
-      .query(async ({ ctx, input }) => {
-        return await db.getUserVerificationReports(ctx.user.id, input.limit);
-      }),
-
-    /**
-     * Get a public report by share token
-     */
-    getPublic: publicProcedure
-      .input(z.object({ shareToken: z.string() }))
-      .query(async ({ input }) => {
-        const report = await db.getVerificationReportByShareToken(input.shareToken);
-        if (!report || report.isPublic === "false") return null;
-        return report;
-      }),
-
-    /**
-     * Make a report public and shareable
-     */
-    makePublic: protectedProcedure
-      .input(z.object({ id: z.number() }))
-      .mutation(async ({ ctx, input }) => {
-        const report = await db.getVerificationReportById(input.id);
-        if (!report || report.userId !== ctx.user.id) {
-          throw new Error("Report not found or unauthorized");
-        }
-        return await db.updateVerificationReport(input.id, { isPublic: "true" });
-      }),
-
-    /**
-     * Make a report private
-     */
-    makePrivate: protectedProcedure
-      .input(z.object({ id: z.number() }))
-      .mutation(async ({ ctx, input }) => {
-        const report = await db.getVerificationReportById(input.id);
-        if (!report || report.userId !== ctx.user.id) {
-          throw new Error("Report not found or unauthorized");
-        }
-        return await db.updateVerificationReport(input.id, { isPublic: "false" });
-      }),
   }),
 });
 
 export type AppRouter = typeof appRouter;
+

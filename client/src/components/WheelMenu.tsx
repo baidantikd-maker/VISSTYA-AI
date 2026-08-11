@@ -7,9 +7,8 @@ import OptionWheel from "./ui/option-wheel/OptionWheel";
 
 const WHEEL_ITEMS = [
   { label: "Home", href: "/", description: "What Visstya does & how it works" },
-  { label: "Dashboard", href: "/dashboard", description: "Your verification stats" },
   { label: "Verify", href: "/verify", description: "Analyze a new claim" },
-  { label: "History", href: "/history", description: "Past reports & evidence" },
+  { label: "Dashboard", href: "/dashboard", description: "Verification statistics" },
   { label: "Settings", href: "/settings", description: "Profile, privacy & data" },
 ];
 

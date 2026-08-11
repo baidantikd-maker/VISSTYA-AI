@@ -76,13 +76,6 @@ export function Navbar() {
           </button>
           <button
             type="button"
-            onClick={() => setLocation("/dashboard")}
-            className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(var(--secondary))] lg:block"
-          >
-            Sign in
-          </button>
-          <button
-            type="button"
             onClick={() => setLocation("/verify")}
             className="hidden h-9 items-center gap-1.5 rounded-md bg-[hsl(var(--primary))] px-4 text-sm font-medium text-[hsl(var(--primary-foreground))] transition-all duration-200 hover:opacity-90 active:scale-[0.98] md:inline-flex"
           >

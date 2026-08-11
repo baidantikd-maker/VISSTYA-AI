@@ -1,6 +1,5 @@
-import { useAuth } from "@/_core/hooks/useAuth";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, History, Settings, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Settings, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLocation } from "wouter";
 import DarkVeil from "./DarkVeil";
@@ -8,24 +7,15 @@ import { Logo } from "./Logo";
 import { useTheme } from "@/contexts/ThemeContext";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/verify", label: "Verify", icon: ShieldCheck },
-  { href: "/history", label: "History", icon: History },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [location, setLocation] = useLocation();
-  const { user, logout } = useAuth();
   const { theme } = useTheme();
   const isDark = theme === "dark";
-
-  const initials = (user?.name ?? "V")
-    .split(" ")
-    .map((p) => p[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
 
   const activeFor = (href: string) =>
     href === "/verify"
@@ -84,23 +74,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 sm:flex">
-              <span className="flex size-7 items-center justify-center rounded-full bg-[hsl(var(--secondary))] text-xs font-semibold text-[hsl(var(--foreground))]">
-                {initials}
-              </span>
-              <span className="text-sm text-[hsl(var(--muted))]">
-                {user?.name ?? "Guest Mode"}
-              </span>
-            </div>
             <button
               type="button"
-              onClick={() => {
-                void logout();
-                setLocation("/");
-              }}
-              className="rounded-md px-3 py-1.5 text-sm text-[hsl(var(--muted))] transition-colors hover:bg-[hsl(var(--secondary))] hover:text-[hsl(var(--foreground))]"
+              onClick={() => setLocation("/verify")}
+              className="inline-flex h-9 items-center justify-center rounded-md bg-[hsl(var(--primary))] px-4 text-xs font-medium text-[hsl(var(--primary-foreground))] transition-opacity hover:opacity-90"
             >
-              Sign out
+              New Verification
             </button>
           </div>
         </div>

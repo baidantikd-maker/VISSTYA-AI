@@ -96,7 +96,10 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn("text-[hsl(var(--muted-foreground))] mt-4 text-sm", className)}
+      className={cn(
+        "text-[hsl(var(--muted-foreground))] mt-4 text-sm",
+        className
+      )}
       {...props}
     />
   );

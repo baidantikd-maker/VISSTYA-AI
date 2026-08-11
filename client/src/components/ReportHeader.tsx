@@ -1,11 +1,6 @@
 import type { VerificationReport } from "@/mock/types";
 import { formatDateTime } from "@/lib/format";
-import {
-  CalendarDays,
-  ClipboardCheck,
-  Link2,
-  MapPin,
-} from "lucide-react";
+import { CalendarDays, ClipboardCheck, Link2, MapPin } from "lucide-react";
 
 export function ReportHeader({
   report,

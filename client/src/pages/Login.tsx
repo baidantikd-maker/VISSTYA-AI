@@ -1,6 +1,7 @@
 import DarkVeil from "@/components/DarkVeil";
 import { Logo } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import { UserMenu } from "@/components/UserMenu";
 import { useTheme } from "@/contexts/ThemeContext";
 import { getBrowserSupabase } from "@/lib/supabase";
 import { useState } from "react";
@@ -62,9 +63,7 @@ export default function Login() {
           return;
         }
 
-        setInfo(
-          "Account created. Check your email to confirm, then sign in."
-        );
+        setInfo("Account created. Check your email to confirm, then sign in.");
         setMode("signin");
         return;
       }
@@ -116,9 +115,12 @@ export default function Login() {
             >
               <Logo />
             </button>
-            <span className="text-xs text-[hsl(var(--muted))]">
-              Powered by Visstya AI · Evidence-based verification
-            </span>
+            <div className="flex items-center gap-4">
+              <span className="hidden text-xs text-[hsl(var(--muted))] sm:inline">
+                Powered by Visstya AI · Evidence-based verification
+              </span>
+              <UserMenu hideWhenAnon />
+            </div>
           </div>
         </header>
 
@@ -145,7 +147,7 @@ export default function Login() {
                 <input
                   id="login-name"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={e => setName(e.target.value)}
                   className="h-10 w-full rounded-md border border-[hsl(var(--input))] bg-[hsl(var(--card))] px-3 text-sm outline-none focus:border-[hsl(var(--foreground))]"
                   autoComplete="name"
                 />
@@ -163,7 +165,7 @@ export default function Login() {
                 type="email"
                 required
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={e => setEmail(e.target.value)}
                 className="h-10 w-full rounded-md border border-[hsl(var(--input))] bg-[hsl(var(--card))] px-3 text-sm outline-none focus:border-[hsl(var(--foreground))]"
                 autoComplete="email"
               />
@@ -181,7 +183,7 @@ export default function Login() {
                 required
                 minLength={6}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={e => setPassword(e.target.value)}
                 className="h-10 w-full rounded-md border border-[hsl(var(--input))] bg-[hsl(var(--card))] px-3 text-sm outline-none focus:border-[hsl(var(--foreground))]"
                 autoComplete={
                   mode === "signin" ? "current-password" : "new-password"
@@ -192,9 +194,7 @@ export default function Login() {
             {error && (
               <p className="text-sm text-[hsl(var(--destructive))]">{error}</p>
             )}
-            {info && (
-              <p className="text-sm text-[hsl(var(--muted))]">{info}</p>
-            )}
+            {info && <p className="text-sm text-[hsl(var(--muted))]">{info}</p>}
 
             <Button type="submit" className="w-full" disabled={busy}>
               {busy

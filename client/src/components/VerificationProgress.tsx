@@ -17,7 +17,8 @@ export function VerificationProgress({
     <div>
       <ol className="space-y-0">
         {PROCESSING_STEPS.map((step, i) => {
-          const state = i < doneSteps ? "done" : i === doneSteps ? "active" : "pending";
+          const state =
+            i < doneSteps ? "done" : i === doneSteps ? "active" : "pending";
           return (
             <li key={step.key} className="relative flex gap-4 pb-6 last:pb-0">
               <span
@@ -28,7 +29,8 @@ export function VerificationProgress({
                       ? "border-transparent bg-[hsl(261_88%_60%)] text-white"
                       : "border-transparent bg-[hsl(var(--foreground))] text-[hsl(var(--background))]"),
                   state === "active" && "border-[hsl(var(--foreground))]",
-                  state === "pending" && "border-[hsl(var(--border))] text-[hsl(var(--muted))]"
+                  state === "pending" &&
+                    "border-[hsl(var(--border))] text-[hsl(var(--muted))]"
                 )}
               >
                 {state === "done" ? (

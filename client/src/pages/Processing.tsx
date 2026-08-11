@@ -32,7 +32,7 @@ export default function Processing() {
       }, 600);
       return () => clearTimeout(t);
     }
-    const t = setTimeout(() => setStepIndex((i) => i + 1), STEP_MS);
+    const t = setTimeout(() => setStepIndex(i => i + 1), STEP_MS);
     return () => clearTimeout(t);
   }, [stepIndex, input, setLocation]);
 
@@ -66,7 +66,11 @@ export default function Processing() {
         <div className="mt-10 grid gap-8 md:grid-cols-[0.9fr_1.1fr]">
           {/* Media + claim */}
           <div className="order-2 md:order-1">
-            <MediaPreview media={input.media} size="sm" className="md:aspect-[4/3]" />
+            <MediaPreview
+              media={input.media}
+              size="sm"
+              className="md:aspect-[4/3]"
+            />
             <div className="card-glow mt-3 rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 dark:border dark:border-white/60 dark:bg-transparent dark:shadow-[0_0_4px_rgba(255,255,255,0.2),0_0_10px_rgba(255,255,255,0.08)]">
               <p
                 className={cn(
@@ -82,7 +86,9 @@ export default function Processing() {
                 {input.claim.event}
               </p>
               <p className="mt-1 text-xs text-[hsl(var(--muted))]">
-                {[input.claim.location, input.claim.date].filter(Boolean).join(" · ") || "No context provided"}
+                {[input.claim.location, input.claim.date]
+                  .filter(Boolean)
+                  .join(" · ") || "No context provided"}
               </p>
             </div>
           </div>

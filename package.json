@@ -15,7 +15,6 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.693.0",
     "@aws-sdk/s3-request-presigner": "^3.693.0",
-    "@hookform/resolvers": "^5.2.2",
     "@radix-ui/react-accordion": "^1.2.12",
     "@radix-ui/react-alert-dialog": "^1.1.15",
     "@radix-ui/react-aspect-ratio": "^1.1.7",
@@ -59,11 +58,9 @@
     "exifreader": "^4.42.0",
     "express": "^4.21.2",
     "framer-motion": "^12.23.22",
-    "gsap": "^3.15.0",
     "input-otp": "^1.4.2",
     "jose": "6.1.0",
     "lucide-react": "^0.453.0",
-    "motion": "^13.0.0",
     "nanoid": "^5.1.5",
     "next-themes": "^0.4.6",
     "ogl": "^1.0.11",
@@ -78,15 +75,12 @@
     "streamdown": "^1.4.0",
     "superjson": "^1.13.3",
     "tailwind-merge": "^3.3.1",
-    "tailwindcss-animate": "^1.0.7",
     "three": "^0.185.1",
     "vaul": "^1.1.2",
     "wouter": "^3.3.5",
     "zod": "^4.1.12"
   },
   "devDependencies": {
-    "@builder.io/vite-plugin-jsx-loc": "^0.1.1",
-    "@tailwindcss/typography": "^0.5.15",
     "@tailwindcss/vite": "^4.1.3",
     "@types/express": "4.17.21",
     "@types/google.maps": "^3.58.1",
@@ -95,27 +89,14 @@
     "@types/react-dom": "^19.2.1",
     "@types/three": "^0.185.4",
     "@vitejs/plugin-react": "^5.0.4",
-    "autoprefixer": "^10.4.20",
-    "baseline-browser-mapping": "^2.11.12",
     "cross-env": "^10.1.0",
     "drizzle-kit": "^0.31.4",
     "esbuild": "^0.25.0",
-    "postcss": "^8.4.47",
     "prettier": "^3.6.2",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.19.1",
-    "tw-animate-css": "^1.4.0",
     "typescript": "5.9.3",
     "vite": "^7.1.7",
-    "vite-plugin-manus-runtime": "0.0.59",
     "vitest": "^2.1.4"
-  },
-  "packageManager": "pnpm@10.4.1",
-  "pnpm": {
-    "onlyBuiltDependencies": [
-      "@tailwindcss/oxide",
-      "esbuild",
-      "exifreader"
-    ]
   }
 }

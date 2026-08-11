@@ -21,14 +21,17 @@ export function ClaimForm({
       <div>
         <Label
           htmlFor="claim-event"
-          className={cn("mb-2 block", isDark && "text-base uppercase tracking-wide text-white")}
+          className={cn(
+            "mb-2 block",
+            isDark && "text-base uppercase tracking-wide text-white"
+          )}
         >
           What is the claim?
         </Label>
         <textarea
           id="claim-event"
           value={value.event}
-          onChange={(e) => onChange({ ...value, event: e.target.value })}
+          onChange={e => onChange({ ...value, event: e.target.value })}
           placeholder="e.g. A video shows a flooded metro station in Mumbai after heavy rain"
           rows={3}
           className={cn(
@@ -54,7 +57,10 @@ export function ClaimForm({
         <div>
           <Label
             htmlFor="claim-location"
-            className={cn("mb-2 block", isDark && "text-base uppercase tracking-wide text-white")}
+            className={cn(
+              "mb-2 block",
+              isDark && "text-base uppercase tracking-wide text-white"
+            )}
           >
             Location{" "}
             <span className="normal-case text-[hsl(var(--muted))]">
@@ -64,12 +70,12 @@ export function ClaimForm({
           <input
             id="claim-location"
             value={value.location ?? ""}
-            onChange={(e) => onChange({ ...value, location: e.target.value })}
+            onChange={e => onChange({ ...value, location: e.target.value })}
             placeholder="e.g. Dharavi, Mumbai"
             className={cn(
-            "h-10 w-full rounded-md border px-3 text-sm outline-none transition-colors",
-            isDark
-              ? "border-dashed border-white/60 bg-white/10 text-white placeholder:text-[hsl(var(--muted))] focus:border-solid focus:border-white shadow-[0_0_10px_rgba(255,255,255,0.25),0_0_20px_rgba(255,255,255,0.1)] backdrop-blur-sm"
+              "h-10 w-full rounded-md border px-3 text-sm outline-none transition-colors",
+              isDark
+                ? "border-dashed border-white/60 bg-white/10 text-white placeholder:text-[hsl(var(--muted))] focus:border-solid focus:border-white shadow-[0_0_10px_rgba(255,255,255,0.25),0_0_20px_rgba(255,255,255,0.1)] backdrop-blur-sm"
                 : "border-[#D9DBDF] bg-[hsl(var(--card))] placeholder:text-[hsl(var(--muted))] focus:border-[#5967A0]"
             )}
           />
@@ -77,7 +83,10 @@ export function ClaimForm({
         <div>
           <Label
             htmlFor="claim-date"
-            className={cn("mb-2 block", isDark && "text-base uppercase tracking-wide text-white")}
+            className={cn(
+              "mb-2 block",
+              isDark && "text-base uppercase tracking-wide text-white"
+            )}
           >
             When is it claimed to have happened?{" "}
             <span className="normal-case text-[hsl(var(--muted))]">
@@ -88,14 +97,14 @@ export function ClaimForm({
             id="claim-date"
             type="date"
             value={value.date ?? ""}
-            onChange={(e) => onChange({ ...value, date: e.target.value })}
+            onChange={e => onChange({ ...value, date: e.target.value })}
             className={cn(
-            "h-10 w-full rounded-md border px-3 text-sm outline-none transition-colors",
-            isDark
-              ? cn(
-                  "border-dashed border-white/60 bg-white/10 [&::-webkit-calendar-picker-indicator]:invert focus:border-solid focus:border-white shadow-[0_0_10px_rgba(255,255,255,0.25),0_0_20px_rgba(255,255,255,0.1)] backdrop-blur-sm",
-                  value.date ? "text-white" : "text-[hsl(var(--muted))]"
-                )
+              "h-10 w-full rounded-md border px-3 text-sm outline-none transition-colors",
+              isDark
+                ? cn(
+                    "border-dashed border-white/60 bg-white/10 [&::-webkit-calendar-picker-indicator]:invert focus:border-solid focus:border-white shadow-[0_0_10px_rgba(255,255,255,0.25),0_0_20px_rgba(255,255,255,0.1)] backdrop-blur-sm",
+                    value.date ? "text-white" : "text-[hsl(var(--muted))]"
+                  )
                 : "border-[#D9DBDF] bg-[hsl(var(--card))] focus:border-[#5967A0]"
             )}
           />

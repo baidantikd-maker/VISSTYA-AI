@@ -55,7 +55,7 @@ export function serveStatic(app: Express) {
     path.resolve(process.cwd(), "dist", "public"),
     path.resolve(process.cwd(), "public"),
   ];
-  const distPath = candidates.find((p) => {
+  const distPath = candidates.find(p => {
     try {
       return fs.existsSync(p) && fs.statSync(p).isDirectory();
     } catch {

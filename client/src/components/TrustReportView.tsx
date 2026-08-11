@@ -19,7 +19,10 @@ import { TrustScale, TrustScore } from "./TrustScore";
 import { scoreToBand } from "@/lib/status";
 import { WarningBanner } from "./WarningBanner";
 
-const MODULES: Array<{ key: "metadata" | "vision" | "weather" | "evidence"; title: string }> = [
+const MODULES: Array<{
+  key: "metadata" | "vision" | "weather" | "evidence";
+  title: string;
+}> = [
   { key: "metadata", title: "Metadata" },
   { key: "vision", title: "Vision analysis" },
   { key: "weather", title: "Weather verification" },
@@ -40,7 +43,9 @@ function MetaRow({
       <span className="mt-0.5 text-[hsl(var(--muted))]">{icon}</span>
       <div>
         <p className="text-xs text-[hsl(var(--muted))]">{label}</p>
-        <p className="mt-0.5 text-sm font-medium text-[hsl(var(--foreground))]">{value}</p>
+        <p className="mt-0.5 text-sm font-medium text-[hsl(var(--foreground))]">
+          {value}
+        </p>
       </div>
     </div>
   );
@@ -100,7 +105,9 @@ export function TrustReportView({
       {/* Media + claim summary */}
       <div className="grid gap-8 py-8 lg:grid-cols-[1.2fr_1fr]">
         <div>
-          <p className="section-label mb-3 dark:font-extrabold dark:text-[hsl(261_88%_60%)]">Media analysed</p>
+          <p className="section-label mb-3 dark:font-extrabold dark:text-[hsl(261_88%_60%)]">
+            Media analysed
+          </p>
           <MediaPreview media={report.media} size="lg" />
           <p className="mt-2 truncate text-xs text-[hsl(var(--muted))]">
             {report.media.fileName ?? "Media from URL"} · {report.media.kind}
@@ -109,7 +116,9 @@ export function TrustReportView({
         </div>
         <div className="flex flex-col gap-5">
           <div>
-            <p className="section-label mb-3 dark:font-extrabold dark:text-[hsl(261_88%_60%)]">Claim</p>
+            <p className="section-label mb-3 dark:font-extrabold dark:text-[hsl(261_88%_60%)]">
+              Claim
+            </p>
             <div
               className="panel-subtle space-y-4 p-4 dark:border-dotted dark:border-white/60 dark:bg-transparent dark:shadow-none"
               style={
@@ -121,17 +130,31 @@ export function TrustReportView({
                   : undefined
               }
             >
-              <MetaRow icon={<Newspaper className="size-4" />} label="Claim made" value={report.claim.event} />
+              <MetaRow
+                icon={<Newspaper className="size-4" />}
+                label="Claim made"
+                value={report.claim.event}
+              />
               {report.claim.location && (
-                <MetaRow icon={<MapPin className="size-4" />} label="Location" value={report.claim.location} />
+                <MetaRow
+                  icon={<MapPin className="size-4" />}
+                  label="Location"
+                  value={report.claim.location}
+                />
               )}
               {report.claim.date && (
-                <MetaRow icon={<CalendarDays className="size-4" />} label="Claimed date" value={report.claim.date} />
+                <MetaRow
+                  icon={<CalendarDays className="size-4" />}
+                  label="Claimed date"
+                  value={report.claim.date}
+                />
               )}
             </div>
           </div>
           <div>
-            <p className="section-label mb-3 dark:font-extrabold dark:text-[hsl(261_88%_60%)]">Trust score</p>
+            <p className="section-label mb-3 dark:font-extrabold dark:text-[hsl(261_88%_60%)]">
+              Trust score
+            </p>
             <div
               className="panel p-5 dark:border dark:border-white/60 dark:bg-transparent dark:shadow-none"
               style={
@@ -151,7 +174,9 @@ export function TrustReportView({
 
       {/* Summary */}
       <div className="border-y border-[hsl(var(--border))] py-8">
-        <p className="section-label mb-3 dark:font-extrabold dark:text-[hsl(261_88%_60%)]">Summary</p>
+        <p className="section-label mb-3 dark:font-extrabold dark:text-[hsl(261_88%_60%)]">
+          Summary
+        </p>
         <p className="max-w-3xl text-[15px] leading-relaxed text-[hsl(var(--foreground))]">
           {report.summary}
         </p>
@@ -166,8 +191,12 @@ export function TrustReportView({
       <div className="py-8">
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <p className="section-label dark:font-extrabold dark:text-[hsl(261_88%_60%)]">Analysis</p>
-            <h2 className="mt-2 text-xl text-[hsl(var(--foreground))] md:text-2xl dark:text-white dark:[text-shadow:0_0_2px_hsl(270_90%_65%/0.6),0_0_10px_hsl(270_90%_65%/0.35),0_0_20px_hsl(270_90%_65%/0.15)]">How each evidence signal scored</h2>
+            <p className="section-label dark:font-extrabold dark:text-[hsl(261_88%_60%)]">
+              Analysis
+            </p>
+            <h2 className="mt-2 text-xl text-[hsl(var(--foreground))] md:text-2xl dark:text-white dark:[text-shadow:0_0_2px_hsl(270_90%_65%/0.6),0_0_10px_hsl(270_90%_65%/0.35),0_0_20px_hsl(270_90%_65%/0.15)]">
+              How each evidence signal scored
+            </h2>
           </div>
           <p className="hidden text-sm text-[hsl(var(--muted))] sm:block">
             Metadata /15 · Vision /25 · Weather /25 · Evidence /35
@@ -190,7 +219,9 @@ export function TrustReportView({
       <div className="border-t border-[hsl(var(--border))] py-8">
         <div className="mb-4 flex items-end justify-between">
           <div>
-            <p className="section-label dark:font-extrabold dark:text-[hsl(261_88%_60%)]">Evidence</p>
+            <p className="section-label dark:font-extrabold dark:text-[hsl(261_88%_60%)]">
+              Evidence
+            </p>
             <h2 className="mt-2 text-xl text-[hsl(var(--foreground))] md:text-2xl dark:text-white dark:[text-shadow:0_0_2px_hsl(270_90%_65%/0.6),0_0_10px_hsl(270_90%_65%/0.35),0_0_20px_hsl(270_90%_65%/0.15)]">
               Sources examined ({report.sources.length})
             </h2>
@@ -200,7 +231,7 @@ export function TrustReportView({
           </p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          {report.sources.map((source) => (
+          {report.sources.map(source => (
             <SourceCard key={source.id} source={source} />
           ))}
         </div>
@@ -208,8 +239,12 @@ export function TrustReportView({
 
       {/* Timeline */}
       <div className="border-t border-[hsl(var(--border))] py-8">
-        <p className="section-label dark:font-extrabold dark:text-[hsl(261_88%_60%)]">Sequence</p>
-        <h2 className="mt-2 text-xl text-[hsl(var(--foreground))] md:text-2xl dark:text-white dark:[text-shadow:0_0_2px_hsl(270_90%_65%/0.6),0_0_10px_hsl(270_90%_65%/0.35),0_0_20px_hsl(270_90%_65%/0.15)]">Evidence timeline</h2>
+        <p className="section-label dark:font-extrabold dark:text-[hsl(261_88%_60%)]">
+          Sequence
+        </p>
+        <h2 className="mt-2 text-xl text-[hsl(var(--foreground))] md:text-2xl dark:text-white dark:[text-shadow:0_0_2px_hsl(270_90%_65%/0.6),0_0_10px_hsl(270_90%_65%/0.35),0_0_20px_hsl(270_90%_65%/0.15)]">
+          Evidence timeline
+        </h2>
         <div className="mt-6 max-w-2xl">
           <EvidenceTimeline events={report.timeline} />
         </div>
@@ -217,11 +252,18 @@ export function TrustReportView({
 
       {/* Limitations */}
       <div className="border-t border-[hsl(var(--border))] py-8">
-        <p className="section-label dark:font-extrabold dark:text-[hsl(261_88%_60%)]">Caveats</p>
-        <h2 className="mt-2 text-xl text-[hsl(var(--foreground))] md:text-2xl dark:text-white dark:[text-shadow:0_0_2px_hsl(270_90%_65%/0.6),0_0_10px_hsl(270_90%_65%/0.35),0_0_20px_hsl(270_90%_65%/0.15)]">Important limitations</h2>
+        <p className="section-label dark:font-extrabold dark:text-[hsl(261_88%_60%)]">
+          Caveats
+        </p>
+        <h2 className="mt-2 text-xl text-[hsl(var(--foreground))] md:text-2xl dark:text-white dark:[text-shadow:0_0_2px_hsl(270_90%_65%/0.6),0_0_10px_hsl(270_90%_65%/0.35),0_0_20px_hsl(270_90%_65%/0.15)]">
+          Important limitations
+        </h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {report.limitations.map((lim) => (
-            <div key={lim.title} className="card-glow rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 dark:border-white/60 dark:bg-transparent dark:shadow-[0_0_6px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.08)]">
+          {report.limitations.map(lim => (
+            <div
+              key={lim.title}
+              className="card-glow rounded-lg border border-[hsl(var(--border))] bg-[hsl(var(--card))] p-4 dark:border-white/60 dark:bg-transparent dark:shadow-[0_0_6px_rgba(255,255,255,0.18),0_0_14px_rgba(255,255,255,0.08)]"
+            >
               <p className="flex items-center gap-2 text-sm font-medium text-[hsl(var(--foreground))]">
                 <ShieldAlert className="size-4 text-average" />
                 {lim.title}
@@ -236,11 +278,19 @@ export function TrustReportView({
 
       {/* Actions */}
       <div className="flex flex-wrap items-center gap-3 border-t border-[hsl(var(--border))] py-8">
-        <button type="button" onClick={exportReport} className={outlineGlowButton}>
+        <button
+          type="button"
+          onClick={exportReport}
+          className={outlineGlowButton}
+        >
           <FileDown className="size-4" />
           Export PDF
         </button>
-        <button type="button" onClick={shareReport} className={outlineGlowButton}>
+        <button
+          type="button"
+          onClick={shareReport}
+          className={outlineGlowButton}
+        >
           <Link2 className="size-4" />
           Share Report
         </button>

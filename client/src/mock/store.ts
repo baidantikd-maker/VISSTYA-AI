@@ -13,7 +13,7 @@ let hydrated = false;
 function emit() {
   listCache = null;
   version += 1;
-  listeners.forEach((listener) => listener());
+  listeners.forEach(listener => listener());
 }
 
 function loadPersisted(): VerificationReport[] {
@@ -30,14 +30,17 @@ function loadPersisted(): VerificationReport[] {
 function hydrateCache() {
   if (hydrated) return;
   hydrated = true;
-  loadPersisted().forEach((r) => {
+  loadPersisted().forEach(r => {
     if (!cache.has(r.id)) cache.set(r.id, r);
   });
 }
 
 function persist() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(cache.values())));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(Array.from(cache.values()))
+    );
   } catch {
     // storage unavailable (e.g. quota) — the in-memory cache keeps reports
     // available for the current session regardless
@@ -68,12 +71,12 @@ function all(): VerificationReport[] {
   const seen = new Set<number>();
   const result: VerificationReport[] = [];
 
-  Array.from(cache.values()).forEach((r) => {
+  Array.from(cache.values()).forEach(r => {
     result.push(r);
     seen.add(r.id);
   });
   if (!seedsHidden()) {
-    SEED_REPORTS.forEach((r) => {
+    SEED_REPORTS.forEach(r => {
       if (!seen.has(r.id)) {
         result.push(r);
         seen.add(r.id);
@@ -103,11 +106,11 @@ export const mockStore = {
 
   getById(id: number | string): VerificationReport | undefined {
     const num = Number(id);
-    return all().find((r) => r.id === num);
+    return all().find(r => r.id === num);
   },
 
   getByShareToken(token: string): VerificationReport | undefined {
-    return all().find((r) => r.shareToken === token);
+    return all().find(r => r.shareToken === token);
   },
 
   create(report: VerificationReport): VerificationReport {

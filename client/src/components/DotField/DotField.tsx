@@ -198,8 +198,7 @@ const DotField = memo<DotFieldProps>(
         const t = frameCount * 0.02;
 
         const targetEngagement = Math.min(m.speed / 5, 1);
-        engagement.current +=
-          (targetEngagement - engagement.current) * 0.06;
+        engagement.current += (targetEngagement - engagement.current) * 0.06;
         if (engagement.current < 0.001) engagement.current = 0;
         const eng = engagement.current;
 

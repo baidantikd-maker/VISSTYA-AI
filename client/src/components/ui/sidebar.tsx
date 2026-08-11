@@ -333,7 +333,10 @@ function SidebarInput({
     <Input
       data-slot="sidebar-input"
       data-sidebar="input"
-      className={cn("bg-[hsl(var(--background))] h-8 w-full shadow-none", className)}
+      className={cn(
+        "bg-[hsl(var(--background))] h-8 w-full shadow-none",
+        className
+      )}
       {...props}
     />
   );
@@ -729,6 +732,5 @@ export {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
-  useSidebar
+  useSidebar,
 };
-

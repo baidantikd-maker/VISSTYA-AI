@@ -26,7 +26,12 @@ export function SourceCard({ source }: { source: Source }) {
           {source.name}
           <ExternalLink className="size-3 text-[hsl(var(--muted))]" />
         </span>
-        <span className={cn("shrink-0 text-xs font-medium", LABEL_CLASS[source.label])}>
+        <span
+          className={cn(
+            "shrink-0 text-xs font-medium",
+            LABEL_CLASS[source.label]
+          )}
+        >
           {source.label}
         </span>
       </div>

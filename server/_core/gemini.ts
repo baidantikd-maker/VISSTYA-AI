@@ -1,7 +1,6 @@
 import { ENV } from "./env";
 
-export const GEMINI_MODEL =
-  ENV.geminiModel || "gemini-flash-latest";
+export const GEMINI_MODEL = ENV.geminiModel || "gemini-flash-latest";
 
 export interface GeminiVisionAnalysis {
   description: string;
@@ -273,7 +272,11 @@ const parseAnalysis = (text: string): GeminiVisionAnalysis => {
 
     const textValue = String(value ?? "").trim();
     if (textValue.length === 0 || textValue === "null") return null;
-    if (/^(none|n\/a|not applicable|not visible|not available|unknown|unavailable|indeterminate|indeterminable)/i.test(textValue)) {
+    if (
+      /^(none|n\/a|not applicable|not visible|not available|unknown|unavailable|indeterminate|indeterminable)/i.test(
+        textValue
+      )
+    ) {
       return null;
     }
     return textValue;
@@ -310,7 +313,9 @@ export async function analyzeMediaWithGemini(
 
   const claimParts: string[] = [];
   claimParts.push(`Claimed event: ${claimEvent?.trim() || "not provided"}`);
-  claimParts.push(`Claimed location: ${claimLocation?.trim() || "not provided"}`);
+  claimParts.push(
+    `Claimed location: ${claimLocation?.trim() || "not provided"}`
+  );
 
   const response = await fetchWithRetry(
     `${API_BASE}/models/${GEMINI_MODEL}:generateContent?key=${encodeURIComponent(key)}`,

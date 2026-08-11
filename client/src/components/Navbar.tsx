@@ -3,8 +3,8 @@ import { ArrowRight, Disc3, Menu, Settings, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { useLocation } from "wouter";
-import { startLogin } from "@/const";
 import { WheelMenu } from "./WheelMenu";
+import { UserMenu } from "./UserMenu";
 
 const ANCHOR_LINKS = [
   { href: "/#how-it-works", label: "How it works" },
@@ -52,7 +52,7 @@ export function Navbar() {
 
           {/* Desktop navigation */}
           <nav className="hidden items-center gap-1 md:flex">
-            {ANCHOR_LINKS.map((item) => (
+            {ANCHOR_LINKS.map(item => (
               <button
                 key={item.href}
                 type="button"
@@ -75,13 +75,7 @@ export function Navbar() {
             <Disc3 className="size-4" />
             Menu
           </button>
-          <button
-            type="button"
-            onClick={() => startLogin()}
-            className="hidden rounded-md px-3 py-1.5 text-sm font-medium text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(262_70%_85%)] dark:hover:bg-[hsl(var(--secondary))] lg:block"
-          >
-            Sign in
-          </button>
+          <UserMenu />
           <button
             type="button"
             onClick={() => setLocation("/verify")}
@@ -100,7 +94,7 @@ export function Navbar() {
           </button>
           <button
             type="button"
-            onClick={() => setOpen((o) => !o)}
+            onClick={() => setOpen(o => !o)}
             className="inline-flex size-9 items-center justify-center rounded-md text-[hsl(var(--foreground))] transition-colors hover:bg-[hsl(262_70%_85%)] dark:hover:bg-[hsl(var(--secondary))] md:hidden"
             aria-label={open ? "Close menu" : "Open menu"}
           >
@@ -113,7 +107,7 @@ export function Navbar() {
       {open && (
         <div className="border-t border-[hsl(var(--border))] bg-[hsl(var(--background))] md:hidden">
           <div className="container flex flex-col gap-1 py-3">
-            {ANCHOR_LINKS.map((item) => (
+            {ANCHOR_LINKS.map(item => (
               <button
                 key={item.href}
                 type="button"

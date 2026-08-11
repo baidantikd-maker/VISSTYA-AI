@@ -43,7 +43,10 @@ function BreadcrumbLink({
   return (
     <Comp
       data-slot="breadcrumb-link"
-      className={cn("hover:text-[hsl(var(--foreground))] transition-colors", className)}
+      className={cn(
+        "hover:text-[hsl(var(--foreground))] transition-colors",
+        className
+      )}
       {...props}
     />
   );

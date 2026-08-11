@@ -19,7 +19,9 @@ export function WarningBanner({
     >
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-average" />
       <div>
-        <p className="text-sm font-medium text-[hsl(var(--foreground))]">{title}</p>
+        <p className="text-sm font-medium text-[hsl(var(--foreground))]">
+          {title}
+        </p>
         <div className="mt-1 text-sm leading-relaxed text-[hsl(var(--foreground))]/80">
           {children}
         </div>

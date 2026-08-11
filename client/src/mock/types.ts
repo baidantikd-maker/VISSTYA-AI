@@ -1,4 +1,5 @@
-export type StatusBand = "FALSE" | "AVERAGE" | "TRUSTABLE";
+import type { StatusBand as SharedStatusBand } from "@shared/scoring";
+export type StatusBand = SharedStatusBand;
 
 export type MediaKind = "image" | "video";
 

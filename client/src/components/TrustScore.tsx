@@ -1,6 +1,7 @@
 import { STATUS_META, scoreToBand } from "@/lib/status";
 import { clamp } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { SCALE_SEGMENTS, TOTAL_MAX_SCORE } from "@shared/scoring";
 import { useEffect, useState } from "react";
 
 export function useCountUp(target: number, duration = 1200): number {
@@ -46,7 +47,9 @@ export function TrustScore({
       >
         {display}
       </span>
-      <span className="text-lg text-[hsl(var(--muted))]">/ 100</span>
+      <span className="text-lg text-[hsl(var(--muted))]">
+        / {TOTAL_MAX_SCORE}
+      </span>
       <span
         className={cn(
           "rounded-md border px-2 py-0.5 text-sm font-medium",
@@ -61,16 +64,12 @@ export function TrustScore({
   );
 }
 
-const SEGMENTS: Array<{
-  from: number;
-  to: number;
-  band: "FALSE" | "AVERAGE" | "TRUSTABLE";
-  scaleClass: string;
-}> = [
-  { from: 0, to: 40, band: "FALSE", scaleClass: "scale-false" },
-  { from: 40, to: 80, band: "AVERAGE", scaleClass: "scale-average" },
-  { from: 80, to: 100, band: "TRUSTABLE", scaleClass: "scale-trustable" },
-];
+const SEGMENT_STYLES: Record<(typeof SCALE_SEGMENTS)[number]["band"], string> =
+  {
+    FALSE: "scale-false",
+    AVERAGE: "scale-average",
+    TRUSTABLE: "scale-trustable",
+  };
 
 export function TrustScale({
   score,
@@ -80,22 +79,22 @@ export function TrustScale({
   className?: string;
 }) {
   const hasScore = score !== undefined;
-  const pct = hasScore ? clamp(score!, 0, 100) : null;
+  const pct = hasScore ? clamp(score!, 0, TOTAL_MAX_SCORE) : null;
 
   return (
     <div className={cn("w-full", className)}>
       <div className="relative">
         <div className="flex h-2 w-full">
-          {SEGMENTS.map((s, i) => {
+          {SCALE_SEGMENTS.map((s, i) => {
             return (
               <div
                 key={s.band}
                 style={{ width: `${s.to - s.from}%` }}
                 className={cn(
                   "relative",
-                  s.scaleClass,
+                  SEGMENT_STYLES[s.band],
                   i === 0 && "rounded-l-full",
-                  i === SEGMENTS.length - 1 && "rounded-r-full"
+                  i === SCALE_SEGMENTS.length - 1 && "rounded-r-full"
                 )}
               />
             );
@@ -116,7 +115,9 @@ export function TrustScale({
         <span className="absolute left-0 -translate-x-1/2">0</span>
         <span className="absolute left-[40%] -translate-x-1/2">40</span>
         <span className="absolute left-[80%] -translate-x-1/2">80</span>
-        <span className="absolute left-full -translate-x-1/2">100</span>
+        <span className="absolute left-full -translate-x-1/2">
+          {TOTAL_MAX_SCORE}
+        </span>
       </div>
       <div className="relative mt-3 h-4 text-[11px] font-medium">
         <span className="absolute left-[20%] -translate-x-1/2 text-false">

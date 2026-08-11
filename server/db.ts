@@ -80,13 +80,10 @@ export async function upsertUser(user: InsertUser): Promise<void> {
       updateSet.lastSignedIn = new Date();
     }
 
-    await db
-      .insert(users)
-      .values(values)
-      .onConflictDoUpdate({
-        target: users.openId,
-        set: updateSet,
-      });
+    await db.insert(users).values(values).onConflictDoUpdate({
+      target: users.openId,
+      set: updateSet,
+    });
   } catch (error) {
     console.error("[Database] Failed to upsert user:", error);
     throw error;
@@ -95,7 +92,11 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
-  const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
+  const result = await db
+    .select()
+    .from(users)
+    .where(eq(users.openId, openId))
+    .limit(1);
   return result.length > 0 ? result[0] : undefined;
 }
 
@@ -103,7 +104,10 @@ export async function createVerificationReport(
   report: InsertVerificationReport
 ): Promise<VerificationReport> {
   const db = await getDb();
-  const created = await db.insert(verificationReports).values(report).returning();
+  const created = await db
+    .insert(verificationReports)
+    .values(report)
+    .returning();
   if (!created[0]) throw new Error("Failed to create verification report");
   return created[0];
 }

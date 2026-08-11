@@ -21,7 +21,10 @@ try {
       and table_type = 'BASE TABLE'
     order by table_name
   `;
-  console.log("Schema applied. Public tables:", tables.map((t) => t.table_name));
+  console.log(
+    "Schema applied. Public tables:",
+    tables.map(t => t.table_name)
+  );
 } catch (e) {
   console.error("Schema apply failed:", e instanceof Error ? e.message : e);
   process.exitCode = 1;

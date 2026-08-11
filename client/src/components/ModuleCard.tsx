@@ -43,7 +43,7 @@ export function ModuleCard({
     <div className="panel overflow-hidden">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(o => !o)}
         className="flex w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-[hsl(var(--secondary))/30]"
         aria-expanded={open}
       >
@@ -79,19 +79,27 @@ export function ModuleCard({
 
       {open && (
         <div className="border-t border-[hsl(var(--border))] px-5 py-5">
-          <ScoreBar label={title} score={module.score} max={module.max} className="mb-5" barClassName={BAR_STRONG_CLASS[bandTone]} />
+          <ScoreBar
+            label={title}
+            score={module.score}
+            max={module.max}
+            className="mb-5"
+            barClassName={BAR_STRONG_CLASS[bandTone]}
+          />
           <p className="text-sm leading-relaxed text-[hsl(var(--foreground))]">
             {module.summary}
           </p>
 
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {module.items.map((item) =>
+            {module.items.map(item =>
               isDark ? (
                 <p
                   key={item.label}
                   className="col-span-full border-b border-[hsl(var(--border))]/60 pb-2 text-sm leading-relaxed"
                 >
-                  <span className="text-[hsl(var(--muted))]">{item.label}: </span>
+                  <span className="text-[hsl(var(--muted))]">
+                    {item.label}:{" "}
+                  </span>
                   <span className={cn("font-medium", toneClass(item.tone))}>
                     {item.value}
                   </span>
@@ -102,7 +110,12 @@ export function ModuleCard({
                   className="flex items-baseline justify-between gap-3 border-b border-[hsl(var(--border))]/60 pb-2 text-sm"
                 >
                   <span className="text-[hsl(var(--muted))]">{item.label}</span>
-                  <span className={cn("text-right font-medium", TONE_CLASS[item.tone])}>
+                  <span
+                    className={cn(
+                      "text-right font-medium",
+                      TONE_CLASS[item.tone]
+                    )}
+                  >
                     {item.value}
                   </span>
                 </div>
@@ -112,7 +125,7 @@ export function ModuleCard({
 
           {module.redFlags && module.redFlags.length > 0 && (
             <div className="mt-5 space-y-2 border-l-2 border-average pl-4">
-              {module.redFlags.map((flag) => (
+              {module.redFlags.map(flag => (
                 <p
                   key={flag}
                   className="flex items-start gap-2 text-sm leading-relaxed text-average"

@@ -13,7 +13,8 @@ export function StatusBadge({
   className?: string;
   size?: "sm" | "md";
 }) {
-  const resolved = band ?? (score !== undefined ? scoreToBand(score) : "AVERAGE");
+  const resolved =
+    band ?? (score !== undefined ? scoreToBand(score) : "AVERAGE");
   const meta = STATUS_META[resolved];
 
   return (

@@ -13,16 +13,16 @@ export default function Report() {
   return (
     <AppShell>
       <div className="relative z-10">
-      <div className="container max-w-5xl py-10 md:py-14">
-        {report === undefined ? (
-          <ErrorState
-            title="Report not found"
-            description="We could not find that verification report. It may have been removed, or the link may be incorrect."
-          />
-        ) : (
-          <TrustReportView report={report} />
-        )}
-      </div>
+        <div className="container max-w-5xl py-10 md:py-14">
+          {report === undefined ? (
+            <ErrorState
+              title="Report not found"
+              description="We could not find that verification report. It may have been removed, or the link may be incorrect."
+            />
+          ) : (
+            <TrustReportView report={report} />
+          )}
+        </div>
       </div>
     </AppShell>
   );

@@ -1,4 +1,4 @@
-import type { StatusBand } from "@/mock/types";
+import type { StatusBand } from "@shared/scoring";
 
 export interface StatusMeta {
   band: StatusBand;
@@ -40,11 +40,7 @@ export const STATUS_META: Record<StatusBand, StatusMeta> = {
   },
 };
 
-export function scoreToBand(score: number): StatusBand {
-  if (score >= 80) return "TRUSTABLE";
-  if (score >= 40) return "AVERAGE";
-  return "FALSE";
-}
+export { scoreToBand } from "@shared/scoring";
 
 export function bandFromMeta(meta: StatusMeta): StatusBand {
   return meta.band;

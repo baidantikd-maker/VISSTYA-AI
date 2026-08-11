@@ -235,8 +235,7 @@ export default function ColorBends({
       const elapsed = clock.elapsedTime;
       material.uniforms.uTime.value = elapsed;
 
-      const deg =
-        (rotationRef.current % 360) + autoRotateRef.current * elapsed;
+      const deg = (rotationRef.current % 360) + autoRotateRef.current * elapsed;
       const rad = (deg * Math.PI) / 180;
       const c = Math.cos(rad);
       const s = Math.sin(rad);
@@ -317,10 +316,7 @@ export default function ColorBends({
       return new THREE.Vector3(v[0] / 255, v[1] / 255, v[2] / 255);
     };
 
-    const arr = (colors || [])
-      .filter(Boolean)
-      .slice(0, MAX_COLORS)
-      .map(toVec3);
+    const arr = (colors || []).filter(Boolean).slice(0, MAX_COLORS).map(toVec3);
     const uniforms = material.uniforms;
     for (let i = 0; i < MAX_COLORS; i++) {
       const vec = uniforms.uColors.value[i] as THREE.Vector3;

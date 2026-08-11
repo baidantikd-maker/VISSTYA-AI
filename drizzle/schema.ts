@@ -12,7 +12,11 @@ import {
 
 export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
 export const mediaTypeEnum = pgEnum("media_type", ["image", "video"]);
-export const statusBandEnum = pgEnum("status_band", ["FALSE", "AVERAGE", "TRUSTABLE"]);
+export const statusBandEnum = pgEnum("status_band", [
+  "FALSE",
+  "AVERAGE",
+  "TRUSTABLE",
+]);
 export const isPublicEnum = pgEnum("is_public", ["true", "false"]);
 
 /**
@@ -26,9 +30,15 @@ export const users = pgTable("users", {
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
   role: userRoleEnum("role").default("user").notNull(),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().notNull(),
-  lastSignedIn: timestamp("lastSignedIn", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("createdAt", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  lastSignedIn: timestamp("lastSignedIn", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
 });
 
 export type User = typeof users.$inferSelect;
@@ -45,10 +55,16 @@ export const verificationReports = pgTable("verification_reports", {
   claimEvent: text("claimEvent"),
   claimLocation: text("claimLocation"),
   claimDate: timestamp("claimDate", { withTimezone: true }),
-  metadataScore: numeric("metadataScore", { precision: 5, scale: 2 }).default("0"),
+  metadataScore: numeric("metadataScore", { precision: 5, scale: 2 }).default(
+    "0"
+  ),
   visionScore: numeric("visionScore", { precision: 5, scale: 2 }).default("0"),
-  weatherScore: numeric("weatherScore", { precision: 5, scale: 2 }).default("0"),
-  evidenceScore: numeric("evidenceScore", { precision: 5, scale: 2 }).default("0"),
+  weatherScore: numeric("weatherScore", { precision: 5, scale: 2 }).default(
+    "0"
+  ),
+  evidenceScore: numeric("evidenceScore", { precision: 5, scale: 2 }).default(
+    "0"
+  ),
   totalScore: numeric("totalScore", { precision: 5, scale: 2 }).default("0"),
   statusBand: statusBandEnum("statusBand").notNull(),
   metadataFindings: jsonb("metadataFindings"),
@@ -58,8 +74,12 @@ export const verificationReports = pgTable("verification_reports", {
   summary: text("summary"),
   shareToken: varchar("shareToken", { length: 64 }).unique(),
   isPublic: isPublicEnum("isPublic").default("false").notNull(),
-  createdAt: timestamp("createdAt", { withTimezone: true }).defaultNow().notNull(),
-  updatedAt: timestamp("updatedAt", { withTimezone: true }).defaultNow().notNull(),
+  createdAt: timestamp("createdAt", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true })
+    .defaultNow()
+    .notNull(),
 });
 
 export type VerificationReport = typeof verificationReports.$inferSelect;

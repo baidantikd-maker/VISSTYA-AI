@@ -31,7 +31,11 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 
 function validateRequiredEnv() {
   const missing: string[] = [];
-  if (isUnsetCredential(process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? "")) {
+  if (
+    isUnsetCredential(
+      process.env.SUPABASE_URL ?? process.env.VITE_SUPABASE_URL ?? ""
+    )
+  ) {
     missing.push("SUPABASE_URL");
   }
   if (

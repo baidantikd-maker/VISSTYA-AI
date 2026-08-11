@@ -40,12 +40,8 @@ export function useAuth(options?: UseAuthOptions) {
       throw error;
     } finally {
       try {
-        sessionStorage.removeItem("manus-cookie");
-      } catch {}
-      try {
-        const { getBrowserSupabase, hasBrowserSupabaseConfig } = await import(
-          "@/lib/supabase"
-        );
+        const { getBrowserSupabase, hasBrowserSupabaseConfig } =
+          await import("@/lib/supabase");
         if (hasBrowserSupabaseConfig()) {
           await getBrowserSupabase().auth.signOut();
         }
@@ -58,10 +54,6 @@ export function useAuth(options?: UseAuthOptions) {
   }, [logoutMutation, utils]);
 
   const state = useMemo(() => {
-    localStorage.setItem(
-      "manus-runtime-user-info",
-      JSON.stringify(meQuery.data)
-    );
     return {
       user: meQuery.data ?? null,
       loading: meQuery.isLoading || logoutMutation.isPending,

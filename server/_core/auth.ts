@@ -32,7 +32,9 @@ function extractAccessToken(req: Request): string | null {
 /**
  * Validate Supabase JWT and sync the app `users` row.
  */
-export async function authenticateRequest(req: Request): Promise<AuthenticatedUser> {
+export async function authenticateRequest(
+  req: Request
+): Promise<AuthenticatedUser> {
   const accessToken = extractAccessToken(req);
   if (!accessToken) {
     throw new Error("Missing session");

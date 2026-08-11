@@ -15,7 +15,7 @@ const require = createRequire(import.meta.url);
 
 // Resolve the bundled server app from dist/index.js. Because Vercel deploys
 // api/index.mjs next to (a copy of) the repo root, the relative path
-// `../dist/index.js` lands on the esbuild output produced by `pnpm build`.
+// `../dist/index.js` lands on the esbuild output produced by `npm run build`.
 const PROJECT_ROOT = path.resolve(__dirname, "..");
 const DIST_DIR = path.join(PROJECT_ROOT, "dist");
 const SERVER_BUNDLE = path.join(DIST_DIR, "index.js");
@@ -57,7 +57,10 @@ async function loadAppOnce() {
     const checks = [
       ["Server bundle (dist/index.js)", SERVER_BUNDLE],
       ["Client dist folder (dist/public/)", PUBLIC_DIR],
-      ["Client index.html (dist/public/index.html)", path.join(PUBLIC_DIR, "index.html")],
+      [
+        "Client index.html (dist/public/index.html)",
+        path.join(PUBLIC_DIR, "index.html"),
+      ],
     ];
     const missing = checks.filter(([, p]) => !fs.existsSync(p));
     if (missing.length) {
@@ -69,7 +72,7 @@ async function loadAppOnce() {
         .join("");
       throw new Error(
         `Build artifacts missing. ` +
-          `If the pnpm build step failed in Vercel, check the Build tab of the deploy. ` +
+          `If the build step failed in Vercel, check the Build tab of the deploy. ` +
           `Missing: ${missing.map(([l]) => l).join(", ")}` +
           `\n__DETAIL__${rows}`
       );
@@ -120,7 +123,7 @@ export default async function handler(req, res) {
       `<p class="hint">Deployed on Vercel. The application code threw during cold start.</p>` +
       `<h2>Most likely causes</h2>` +
       `<ol>` +
-      `<li><strong>Build step</strong>: did <code>pnpm build</code> succeed in Vercel's Build logs? ` +
+      `<li><strong>Build step</strong>: did <code>npm run build</code> succeed in Vercel's Build logs? ` +
       `Look for <code>vite build</code> and <code>esbuild</code> errors.</li>` +
       `<li><strong>Environment variables</strong>: under Project Settings → Environment Variables, set ` +
       `<code>SUPABASE_URL</code>, <code>SUPABASE_ANON_KEY</code>, <code>SUPABASE_SERVICE_ROLE_KEY</code>, ` +

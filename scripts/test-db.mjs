@@ -8,7 +8,8 @@ const sql = postgres(process.env.DATABASE_URL, {
 });
 
 try {
-  const rows = await sql`select current_database() as db, current_user as "user"`;
+  const rows =
+    await sql`select current_database() as db, current_user as "user"`;
   console.log("Connected OK:", rows[0]);
 } catch (e) {
   console.error("Connection failed:", e instanceof Error ? e.message : e);

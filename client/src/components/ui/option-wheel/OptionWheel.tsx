@@ -132,64 +132,59 @@ const OptionWheel = ({
   // Single rAF loop that eases the wheel position toward its target with
   // frame-rate independent exponential smoothing, then lays every option out
   // along the curve based on its distance from the current position.
-  const runFrame = useCallback(
-    (now: number) => {
-      const dt = Math.min((now - lastRef.current) / 1000, 0.05);
-      lastRef.current = now;
-      const cfg = cfgRef.current;
-      const tau = Math.max(cfg.smoothing, 1) / 1000;
-      const k = 1 - Math.exp(-dt / tau);
+  const runFrame = useCallback((now: number) => {
+    const dt = Math.min((now - lastRef.current) / 1000, 0.05);
+    lastRef.current = now;
+    const cfg = cfgRef.current;
+    const tau = Math.max(cfg.smoothing, 1) / 1000;
+    const k = 1 - Math.exp(-dt / tau);
 
-      const target = targetRef.current;
-      const cur = posRef.current;
-      let next = cur + (target - cur) * k;
-      const settled = Math.abs(target - next) < 0.001;
-      if (settled) next = target;
-      posRef.current = next;
+    const target = targetRef.current;
+    const cur = posRef.current;
+    let next = cur + (target - cur) * k;
+    const settled = Math.abs(target - next) < 0.001;
+    if (settled) next = target;
+    posRef.current = next;
 
-      const els = itemRefs.current;
-      const n = cfg.count;
-      const mirror = cfg.side === "right" ? -1 : 1;
-      // Options sit on a circle whose radius keeps the arc length between two
-      // neighbors equal to one row height, so tilt controls how tightly it curls.
-      const tiltRad = (cfg.tilt * Math.PI) / 180;
-      const R = tiltRad > 0.0005 ? cfg.rowH / tiltRad : 0;
-      for (let i = 0; i < n; i++) {
-        const el = els[i];
-        if (!el) continue;
-        let d = i - next;
-        if (cfg.loop && n > 1) {
-          d = ((d % n) + n) % n;
-          if (d > n / 2) d -= n;
-        }
-        const dist = Math.abs(d);
-        let x = 0;
-        let y = d * cfg.rowH;
-        let rot = 0;
-        if (R > 0) {
-          const ang = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, d * tiltRad));
-          y = R * Math.sin(ang);
-          x = -mirror * R * (1 - Math.cos(ang)) * cfg.curve;
-          rot = (mirror * ang * 180) / Math.PI;
-        }
-        el.style.transform = `translate(${x.toFixed(2)}px, calc(${y.toFixed(
-          2
-        )}px - 50%)) rotate(${rot.toFixed(3)}deg)`;
-        el.style.opacity = String(
-          Math.max(cfg.minOpacity, 1 - dist * cfg.fade)
-        );
-        el.style.filter =
-          cfg.blur > 0 ? `blur(${(dist * cfg.blur).toFixed(2)}px)` : "none";
-        el.style.setProperty(
-          "--ow-p",
-          Math.max(0, 1 - Math.min(dist, 1)).toFixed(4)
-        );
+    const els = itemRefs.current;
+    const n = cfg.count;
+    const mirror = cfg.side === "right" ? -1 : 1;
+    // Options sit on a circle whose radius keeps the arc length between two
+    // neighbors equal to one row height, so tilt controls how tightly it curls.
+    const tiltRad = (cfg.tilt * Math.PI) / 180;
+    const R = tiltRad > 0.0005 ? cfg.rowH / tiltRad : 0;
+    for (let i = 0; i < n; i++) {
+      const el = els[i];
+      if (!el) continue;
+      let d = i - next;
+      if (cfg.loop && n > 1) {
+        d = ((d % n) + n) % n;
+        if (d > n / 2) d -= n;
       }
+      const dist = Math.abs(d);
+      let x = 0;
+      let y = d * cfg.rowH;
+      let rot = 0;
+      if (R > 0) {
+        const ang = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, d * tiltRad));
+        y = R * Math.sin(ang);
+        x = -mirror * R * (1 - Math.cos(ang)) * cfg.curve;
+        rot = (mirror * ang * 180) / Math.PI;
+      }
+      el.style.transform = `translate(${x.toFixed(2)}px, calc(${y.toFixed(
+        2
+      )}px - 50%)) rotate(${rot.toFixed(3)}deg)`;
+      el.style.opacity = String(Math.max(cfg.minOpacity, 1 - dist * cfg.fade));
+      el.style.filter =
+        cfg.blur > 0 ? `blur(${(dist * cfg.blur).toFixed(2)}px)` : "none";
+      el.style.setProperty(
+        "--ow-p",
+        Math.max(0, 1 - Math.min(dist, 1)).toFixed(4)
+      );
+    }
 
-      rafRef.current = settled ? null : requestAnimationFrame(runFrame);
-    },
-    []
-  );
+    rafRef.current = settled ? null : requestAnimationFrame(runFrame);
+  }, []);
 
   const startLoop = useCallback(() => {
     if (rafRef.current != null) {
@@ -381,7 +376,7 @@ const OptionWheel = ({
       {items.map((label, index) => (
         <div
           key={`${label}-${index}`}
-          ref={(el) => {
+          ref={el => {
             itemRefs.current[index] = el;
           }}
           role="option"

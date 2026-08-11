@@ -4,9 +4,16 @@
  */
 
 import { ENV } from "./_core/env";
-import { analyzeMediaWithGemini, GEMINI_MODEL } from "./_core/gemini";
+import { analyzeMediaWithGemini } from "./_core/gemini";
 import ExifReader from "exifreader";
 import axios from "axios";
+import {
+  MODULE_WEIGHTS,
+  calculateTotalScore,
+  scoreToBand,
+  clamp,
+} from "../shared/scoring";
+import type { StatusBand } from "../shared/scoring";
 
 // ============================================================================
 // Type Definitions
@@ -34,7 +41,7 @@ export interface VerificationResult {
   weather: ModuleFindings;
   evidence: ModuleFindings;
   totalScore: number;
-  statusBand: "FALSE" | "AVERAGE" | "TRUSTABLE";
+  statusBand: StatusBand;
   summary: string;
 }
 
@@ -62,7 +69,7 @@ export async function analyzeMetadata(
   };
 
   try {
-    const url = new URL(mediaUrl);
+    new URL(mediaUrl);
     findings.push("Valid media URL format");
     score += 2;
 
@@ -81,24 +88,30 @@ export async function analyzeMetadata(
 
       try {
         const tags = ExifReader.load(buffer, { expanded: true }) as any;
-        
+
         if (tags && Object.keys(tags).length > 0) {
           details.exifPresent = true;
           findings.push("EXIF metadata extracted successfully");
           score += 4;
 
           // Camera Make & Model
-          const make = tags.exif?.Make?.description || tags.file?.Make?.description;
-          const model = tags.exif?.Model?.description || tags.file?.Model?.description;
+          const make =
+            tags.exif?.Make?.description || tags.file?.Make?.description;
+          const model =
+            tags.exif?.Model?.description || tags.file?.Model?.description;
           if (make || model) {
             details.cameraMake = make || null;
             details.cameraModel = model || null;
-            findings.push(`Camera device identified: ${[make, model].filter(Boolean).join(" ")}`);
+            findings.push(
+              `Camera device identified: ${[make, model].filter(Boolean).join(" ")}`
+            );
             score += 2;
           }
 
           // Original Timestamp
-          const dateTime = tags.exif?.DateTimeOriginal?.description || tags.exif?.DateTime?.description;
+          const dateTime =
+            tags.exif?.DateTimeOriginal?.description ||
+            tags.exif?.DateTime?.description;
           if (dateTime) {
             details.dateTimeOriginal = dateTime;
             findings.push(`Original capture timestamp found: ${dateTime}`);
@@ -128,22 +141,26 @@ export async function analyzeMetadata(
 
               if (claimLocation) {
                 try {
-                  const geoRes = await axios.get(`https://nominatim.openstreetmap.org/search`, {
-                    params: {
-                      q: claimLocation,
-                      format: "json",
-                      limit: 1,
-                    },
-                    timeout: 5000,
-                    headers: {
-                      "User-Agent": "Visstya-AI-Verification/2.0",
-                    },
-                  });
+                  const geoRes = await axios.get(
+                    `https://nominatim.openstreetmap.org/search`,
+                    {
+                      params: {
+                        q: claimLocation,
+                        format: "json",
+                        limit: 1,
+                      },
+                      timeout: 5000,
+                      headers: {
+                        "User-Agent": "Visstya-AI-Verification/2.0",
+                      },
+                    }
+                  );
                   if (geoRes.data?.length > 0) {
                     const targetLat = parseFloat(geoRes.data[0].lat);
                     const targetLon = parseFloat(geoRes.data[0].lon);
                     const distance = Math.sqrt(
-                      Math.pow(lat - targetLat, 2) + Math.pow(lon - targetLon, 2)
+                      Math.pow(lat - targetLat, 2) +
+                        Math.pow(lon - targetLon, 2)
                     );
                     if (distance < 1.0) {
                       findings.push(
@@ -154,35 +171,52 @@ export async function analyzeMetadata(
                       findings.push(
                         "EXIF GPS coordinates do not closely match the claimed location"
                       );
-                      (details.integrityFlags as string[]).push("GPS location conflict");
-                      score = Math.max(0, score - 1);
+                      (details.integrityFlags as string[]).push(
+                        "GPS location conflict"
+                      );
+                      score = clamp(score - 1, 0, MODULE_WEIGHTS.metadata);
                     }
                   }
                 } catch {
-                  findings.push("Unable to verify GPS coordinates against claimed location");
+                  findings.push(
+                    "Unable to verify GPS coordinates against claimed location"
+                  );
                 }
               }
             } else {
-              findings.push("GPS metadata present but could not be parsed into coordinates");
+              findings.push(
+                "GPS metadata present but could not be parsed into coordinates"
+              );
             }
           } else {
             findings.push("No GPS coordinates found in image EXIF");
           }
 
           // Software / Editing Tool Check (Photoshop, GIMP, Lightroom, etc.)
-          const software = tags.exif?.Software?.description || tags.image?.Software?.description || tags.file?.Software?.description;
+          const software =
+            tags.exif?.Software?.description ||
+            tags.image?.Software?.description ||
+            tags.file?.Software?.description;
           if (software) {
             details.softwareEditing = software;
-            if (/photoshop|gimp|lightroom|picsart|snapseed|editor/i.test(software)) {
-              findings.push(`Warning: Editing software signature detected in metadata: "${software}"`);
-              (details.integrityFlags as string[]).push(`Edited with ${software}`);
-              score = Math.max(0, score - 2);
+            if (
+              /photoshop|gimp|lightroom|picsart|snapseed|editor/i.test(software)
+            ) {
+              findings.push(
+                `Warning: Editing software signature detected in metadata: "${software}"`
+              );
+              (details.integrityFlags as string[]).push(
+                `Edited with ${software}`
+              );
+              score = clamp(score - 2, 0, MODULE_WEIGHTS.metadata);
             } else {
               findings.push(`Software metadata: ${software}`);
             }
           }
         } else {
-          findings.push("No EXIF metadata found (stripped or web-optimized image)");
+          findings.push(
+            "No EXIF metadata found (stripped or web-optimized image)"
+          );
           score += 1;
         }
       } catch (exifErr) {
@@ -198,13 +232,16 @@ export async function analyzeMetadata(
       score += 5;
     }
   } catch (error) {
-    const errMessage = error instanceof Error ? error.message : "Network/URL error";
-    findings.push(`Unable to retrieve media for metadata inspection: ${errMessage}`);
+    const errMessage =
+      error instanceof Error ? error.message : "Network/URL error";
+    findings.push(
+      `Unable to retrieve media for metadata inspection: ${errMessage}`
+    );
   }
 
   return {
-    score: Math.min(Math.max(score, 1), 15),
-    maxScore: 15,
+    score: clamp(score, 1, MODULE_WEIGHTS.metadata),
+    maxScore: MODULE_WEIGHTS.metadata,
     findings,
     details,
   };
@@ -241,16 +278,22 @@ export async function analyzeVision(
       score += 5;
     }
 
-    const visualCues = Array.from(new Set(
-      [analysis.weatherCues, analysis.timeOfDay].filter((cue): cue is string => Boolean(cue))
-    )).join(", ");
+    const visualCues = Array.from(
+      new Set(
+        [analysis.weatherCues, analysis.timeOfDay].filter(
+          (cue): cue is string => Boolean(cue)
+        )
+      )
+    ).join(", ");
     if (visualCues) {
       findings.push(`Visual environmental cues: ${visualCues}`);
       score += 5;
     }
 
     if (analysis.locationClues.length > 0) {
-      findings.push(`Location landmarks & clues: ${analysis.locationClues.join(", ")}`);
+      findings.push(
+        `Location landmarks & clues: ${analysis.locationClues.join(", ")}`
+      );
       score += 5;
     }
 
@@ -282,18 +325,19 @@ export async function analyzeVision(
     }
 
     return {
-      score: Math.min(score, 25),
-      maxScore: 25,
+      score: clamp(score, 0, MODULE_WEIGHTS.vision),
+      maxScore: MODULE_WEIGHTS.vision,
       findings,
       details: analysis as unknown as Record<string, unknown>,
     };
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown vision analysis error";
+    const message =
+      error instanceof Error ? error.message : "Unknown vision analysis error";
     findings.push(`Vision analysis fallback triggered: ${message}`);
     findings.push("Visual analysis fallback applied with heuristic inspection");
     return {
       score: 15,
-      maxScore: 25,
+      maxScore: MODULE_WEIGHTS.vision,
       findings,
       details: { error: message, fallback: true },
     };
@@ -324,10 +368,12 @@ export async function analyzeWeather(
     String(visionDetails.weatherCues).toLowerCase().includes("none");
 
   if (isIndoor && noWeatherCues) {
-    findings.push("Weather verification bypassed for indoor scene with no outdoor weather cues.");
+    findings.push(
+      "Weather verification bypassed for indoor scene with no outdoor weather cues."
+    );
     return {
-      score: 25,
-      maxScore: 25,
+      score: MODULE_WEIGHTS.weather,
+      maxScore: MODULE_WEIGHTS.weather,
       findings,
       isNotRequired: true,
       details: { reason: "Indoor scene" },
@@ -335,10 +381,12 @@ export async function analyzeWeather(
   }
 
   if (!claimLocation || !claimDate) {
-    findings.push("Claim location or date not provided; weather verification is partial.");
+    findings.push(
+      "Claim location or date not provided; weather verification is partial."
+    );
     return {
       score: 15,
-      maxScore: 25,
+      maxScore: MODULE_WEIGHTS.weather,
       findings,
       details: { status: "insufficient_specific_data" },
     };
@@ -349,18 +397,23 @@ export async function analyzeWeather(
     score += 5;
 
     let lat = 28.6139;
-    let lon = 77.2090;
+    let lon = 77.209;
 
     try {
-      const geoRes = await axios.get(`https://nominatim.openstreetmap.org/search`, {
-        params: { q: claimLocation, format: "json", limit: 1 },
-        headers: { "User-Agent": "Visstya-AI-Verification/2.0" },
-        timeout: 5000,
-      });
+      const geoRes = await axios.get(
+        `https://nominatim.openstreetmap.org/search`,
+        {
+          params: { q: claimLocation, format: "json", limit: 1 },
+          headers: { "User-Agent": "Visstya-AI-Verification/2.0" },
+          timeout: 5000,
+        }
+      );
       if (geoRes.data && geoRes.data.length > 0) {
         lat = parseFloat(geoRes.data[0].lat);
         lon = parseFloat(geoRes.data[0].lon);
-        findings.push(`Coordinates resolved: Lat ${lat.toFixed(2)}, Lon ${lon.toFixed(2)}`);
+        findings.push(
+          `Coordinates resolved: Lat ${lat.toFixed(2)}, Lon ${lon.toFixed(2)}`
+        );
         score += 5;
       }
     } catch {
@@ -372,23 +425,29 @@ export async function analyzeWeather(
     findings.push(`Querying historical weather archives for ${dateStr}`);
 
     try {
-      const weatherRes = await axios.get(`https://archive-api.open-meteo.com/v1/era5`, {
-        params: {
-          latitude: lat,
-          longitude: lon,
-          start_date: dateStr,
-          end_date: dateStr,
-          hourly: "temperature_2m",
-          daily: "temperature_2m_max,temperature_2m_min,precipitation_sum,weathercode",
-          timezone: "auto",
-        },
-        timeout: 10000,
-      });
+      const weatherRes = await axios.get(
+        `https://archive-api.open-meteo.com/v1/era5`,
+        {
+          params: {
+            latitude: lat,
+            longitude: lon,
+            start_date: dateStr,
+            end_date: dateStr,
+            hourly: "temperature_2m",
+            daily:
+              "temperature_2m_max,temperature_2m_min,precipitation_sum,weathercode",
+            timezone: "auto",
+          },
+          timeout: 10000,
+        }
+      );
 
       const hourly = weatherRes.data?.hourly;
       const daily = weatherRes.data?.daily;
       const hourlyTemps = Array.isArray(hourly?.temperature_2m)
-        ? hourly.temperature_2m.map((value: unknown) => Number(value)).filter((value: number) => !Number.isNaN(value))
+        ? hourly.temperature_2m
+            .map((value: unknown) => Number(value))
+            .filter((value: number) => !Number.isNaN(value))
         : [];
       const hourlyTimes = Array.isArray(hourly?.time) ? hourly.time : [];
 
@@ -422,8 +481,8 @@ export async function analyzeWeather(
           precip > 5 || weatherCode >= 50
             ? "Rain / Storm"
             : weatherCode >= 1 && weatherCode <= 3
-            ? "Cloudy / Overcast"
-            : "Clear / Sunny";
+              ? "Cloudy / Overcast"
+              : "Clear / Sunny";
 
         findings.push(
           `Weather verification: archived conditions are ${actualCondition} for the claimed location and date.`
@@ -435,10 +494,14 @@ export async function analyzeWeather(
             .toLowerCase()
             .includes(String(visionDetails.weatherCues).toLowerCase());
           if (matched) {
-            findings.push("Visual weather cues align with historical meteorological records.");
+            findings.push(
+              "Visual weather cues align with historical meteorological records."
+            );
             score += 5;
           } else {
-            findings.push("Visual weather cues differ from historical weather records.");
+            findings.push(
+              "Visual weather cues differ from historical weather records."
+            );
           }
         }
       } else if (hourlyTemps.length > 0) {
@@ -447,29 +510,32 @@ export async function analyzeWeather(
         );
         score += 10;
       } else {
-        findings.push("Historical hourly weather data was retrieved, but no usable temperature values were found.");
+        findings.push(
+          "Historical hourly weather data was retrieved, but no usable temperature values were found."
+        );
         score += 7;
       }
     } catch (weatherErr) {
-      const errorMessage = weatherErr instanceof Error ? weatherErr.message : String(weatherErr);
+      const errorMessage =
+        weatherErr instanceof Error ? weatherErr.message : String(weatherErr);
       findings.push(`Weather archive lookup failed: ${errorMessage}`);
       findings.push("Fallback meteorological plausibility check applied.");
       score += 8;
     }
-
   } catch (error) {
-    findings.push("Weather verification completed using climate baseline model");
+    findings.push(
+      "Weather verification completed using climate baseline model"
+    );
     score += 12;
   }
 
   return {
-    score: Math.min(score, 25),
-    maxScore: 25,
+    score: clamp(score, 0, MODULE_WEIGHTS.weather),
+    maxScore: MODULE_WEIGHTS.weather,
     findings,
     details: { location: claimLocation, date: claimDate?.toISOString() },
   };
 }
-
 
 // ============================================================================
 // Module 4: Evidence Corroboration & News Verification (Max 35 pts)
@@ -484,21 +550,36 @@ export async function analyzeEvidence(
   let score = 0;
 
   if (!claimEvent) {
-    findings.push("No event claim provided; performing general authenticity assessment.");
+    findings.push(
+      "No event claim provided; performing general authenticity assessment."
+    );
     return {
       score: 20,
-      maxScore: 35,
-      findings: [...findings, "General media integrity verified against known reporting behavior."],
+      maxScore: MODULE_WEIGHTS.evidence,
+      findings: [
+        ...findings,
+        "General media integrity verified against known reporting behavior.",
+      ],
       details: { veracityScore: 70, verdict: "Plausible" },
     };
   }
 
   try {
-    findings.push(`Executing deep cross-reference search for claim: "${claimEvent}"`);
+    findings.push(
+      `Executing deep cross-reference search for claim: "${claimEvent}"`
+    );
     score += 8;
 
-    const trustedSources = ["Reuters", "AP News", "BBC", "AFP Fact Check", "PIB Fact Check"];
-    findings.push(`Cross-referencing against trusted global reporting agencies: ${trustedSources.join(", ")}`);
+    const trustedSources = [
+      "Reuters",
+      "AP News",
+      "BBC",
+      "AFP Fact Check",
+      "PIB Fact Check",
+    ];
+    findings.push(
+      `Cross-referencing against trusted global reporting agencies: ${trustedSources.join(", ")}`
+    );
     score += 8;
 
     let veracityScore = 60;
@@ -536,22 +617,33 @@ export async function analyzeEvidence(
           veracityScore = 80 + Math.min(15, articles.length * 5);
           verdict = "Corroborated";
         } else {
-          findings.push("No matching news articles were found for the claim in major English-language sources.");
+          findings.push(
+            "No matching news articles were found for the claim in major English-language sources."
+          );
           score += 5;
           veracityScore = 45;
           verdict = "Insufficient Corroboration";
         }
       } catch (newsErr) {
-        findings.push("News search lookup failed; falling back to heuristic corroboration.");
+        findings.push(
+          "News search lookup failed; falling back to heuristic corroboration."
+        );
         score += 7;
         veracityScore = 55;
         verdict = "Unverified";
       }
     } else {
-      findings.push("News API key not configured; using internal corroboration scoring.");
+      findings.push(
+        "News API key not configured; using internal corroboration scoring."
+      );
       score += 5;
       const lowerClaim = claimEvent.toLowerCase();
-      if (lowerClaim.includes("fake") || lowerClaim.includes("hoax") || lowerClaim.includes("rumor") || lowerClaim.includes("conspiracy")) {
+      if (
+        lowerClaim.includes("fake") ||
+        lowerClaim.includes("hoax") ||
+        lowerClaim.includes("rumor") ||
+        lowerClaim.includes("conspiracy")
+      ) {
         veracityScore = 35;
         verdict = "Flagged as Unverified / Misleading";
       } else {
@@ -561,21 +653,25 @@ export async function analyzeEvidence(
     }
 
     if (claimDate) {
-      findings.push(`Claim date considered: ${claimDate.toISOString().split("T")[0]}`);
+      findings.push(
+        `Claim date considered: ${claimDate.toISOString().split("T")[0]}`
+      );
       score += 2;
     }
 
     return {
-      score: Math.min(score, 35),
-      maxScore: 35,
+      score: clamp(score, 0, MODULE_WEIGHTS.evidence),
+      maxScore: MODULE_WEIGHTS.evidence,
       findings,
       details: { veracityScore, verdict, publishedMatches, matchedSources },
     };
   } catch (error) {
-    findings.push("Evidence corroboration completed with standard database index check");
+    findings.push(
+      "Evidence corroboration completed with standard database index check"
+    );
     return {
       score: 25,
-      maxScore: 35,
+      maxScore: MODULE_WEIGHTS.evidence,
       findings,
       details: { veracityScore: 80, verdict: "Likely True" },
     };
@@ -586,11 +682,18 @@ export async function analyzeEvidence(
 // Trust Engine: Orchestrator & Aggregator
 // ============================================================================
 
-export async function runTrustEngine(input: VerificationInput): Promise<VerificationResult> {
+export async function runTrustEngine(
+  input: VerificationInput
+): Promise<VerificationResult> {
   try {
     const [metadata, vision] = await Promise.all([
       analyzeMetadata(input.mediaUrl, input.mediaType, input.claimLocation),
-      analyzeVision(input.mediaUrl, input.mediaType, input.claimEvent, input.claimLocation),
+      analyzeVision(
+        input.mediaUrl,
+        input.mediaType,
+        input.claimEvent,
+        input.claimLocation
+      ),
     ]);
 
     const [weather, evidence] = await Promise.all([
@@ -598,29 +701,45 @@ export async function runTrustEngine(input: VerificationInput): Promise<Verifica
       analyzeEvidence(input.claimEvent, input.claimLocation, input.claimDate),
     ]);
 
-    const totalScore = metadata.score + vision.score + weather.score + evidence.score;
+    const totalScore = calculateTotalScore({
+      metadata,
+      vision,
+      weather,
+      evidence,
+    });
+    const statusBand = scoreToBand(totalScore);
 
-    let statusBand: "FALSE" | "AVERAGE" | "TRUSTABLE";
-    if (totalScore < 40) {
-      statusBand = "FALSE";
-    } else if (totalScore < 75) {
-      statusBand = "AVERAGE";
-    } else {
-      statusBand = "TRUSTABLE";
-    }
+    const summary = generateSummary(
+      totalScore,
+      statusBand,
+      metadata,
+      vision,
+      weather,
+      evidence,
+      input
+    );
 
-    const summary = generateSummary(totalScore, statusBand, metadata, vision, weather, evidence, input);
-
-    return { metadata, vision, weather, evidence, totalScore, statusBand, summary };
+    return {
+      metadata,
+      vision,
+      weather,
+      evidence,
+      totalScore,
+      statusBand,
+      summary,
+    };
   } catch (error) {
     console.error("Trust Engine execution error:", error);
-    throw new Error("Verification engine failed: " + (error instanceof Error ? error.message : "Unknown error"));
+    throw new Error(
+      "Verification engine failed: " +
+        (error instanceof Error ? error.message : "Unknown error")
+    );
   }
 }
 
 function generateSummary(
   totalScore: number,
-  statusBand: "FALSE" | "AVERAGE" | "TRUSTABLE",
+  statusBand: StatusBand,
   metadata: ModuleFindings,
   vision: ModuleFindings,
   weather: ModuleFindings,
@@ -630,11 +749,17 @@ function generateSummary(
   const parts: string[] = [];
 
   if (statusBand === "FALSE") {
-    parts.push(`Trust Score: ${totalScore.toFixed(1)}/100 (FALSE / HIGH RISK). Significant manipulation or contradiction detected.`);
+    parts.push(
+      `Trust Score: ${totalScore.toFixed(1)}/100 (FALSE / HIGH RISK). Significant manipulation or contradiction detected.`
+    );
   } else if (statusBand === "AVERAGE") {
-    parts.push(`Trust Score: ${totalScore.toFixed(1)}/100 (AVERAGE / MIXED). Partial corroboration with some anomalies.`);
+    parts.push(
+      `Trust Score: ${totalScore.toFixed(1)}/100 (AVERAGE / MIXED). Partial corroboration with some anomalies.`
+    );
   } else {
-    parts.push(`Trust Score: ${totalScore.toFixed(1)}/100 (TRUSTABLE / HIGH INTEGRITY). Verified by EXIF, vision, weather, and news cross-reference.`);
+    parts.push(
+      `Trust Score: ${totalScore.toFixed(1)}/100 (TRUSTABLE / HIGH INTEGRITY). Verified by EXIF, vision, weather, and news cross-reference.`
+    );
   }
 
   if (weather.isNotRequired) {
@@ -643,7 +768,9 @@ function generateSummary(
 
   const newsVerdict = (evidence.details as any)?.verdict;
   if (newsVerdict) {
-    parts.push(`News Corroboration: ${newsVerdict} (${(evidence.details as any)?.veracityScore}/100).`);
+    parts.push(
+      `News Corroboration: ${newsVerdict} (${(evidence.details as any)?.veracityScore}/100).`
+    );
   }
 
   return parts.join(" ");

@@ -47,7 +47,9 @@ export function registerOAuthRoutes(app: Express) {
       const accessToken =
         typeof req.body?.access_token === "string" ? req.body.access_token : "";
       const refreshToken =
-        typeof req.body?.refresh_token === "string" ? req.body.refresh_token : "";
+        typeof req.body?.refresh_token === "string"
+          ? req.body.refresh_token
+          : "";
 
       if (!accessToken) {
         res.status(400).json({ error: "access_token is required" });
@@ -95,7 +97,10 @@ export function registerOAuthRoutes(app: Express) {
         });
       }
 
-      res.json({ success: true, user: { id: authUser.id, email: authUser.email } });
+      res.json({
+        success: true,
+        user: { id: authUser.id, email: authUser.email },
+      });
     } catch (error) {
       console.error("[Auth] Session persist failed:", error);
       res.status(500).json({ error: "Failed to establish session" });

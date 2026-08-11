@@ -17,25 +17,88 @@ export function Footer() {
           <div>
             <p className="section-label">Product</p>
             <ul className="mt-3 space-y-2 text-sm text-[hsl(var(--muted))]">
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="#how-it-works">How it works</a></li>
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="#modules">Analysis modules</a></li>
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="#scale">Trust scale</a></li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="#how-it-works"
+                >
+                  How it works
+                </a>
+              </li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="#modules"
+                >
+                  Analysis modules
+                </a>
+              </li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="#scale"
+                >
+                  Trust scale
+                </a>
+              </li>
             </ul>
           </div>
           <div>
             <p className="section-label">Platform</p>
             <ul className="mt-3 space-y-2 text-sm text-[hsl(var(--muted))]">
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="/verify">Verify content</a></li>
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="/history">Verification history</a></li>
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="/dashboard">Dashboard</a></li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="/verify"
+                >
+                  Verify content
+                </a>
+              </li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="/history"
+                >
+                  Verification history
+                </a>
+              </li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="/dashboard"
+                >
+                  Dashboard
+                </a>
+              </li>
             </ul>
           </div>
           <div>
             <p className="section-label">Company</p>
             <ul className="mt-3 space-y-2 text-sm text-[hsl(var(--muted))]">
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="/settings">Privacy</a></li>
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="/settings">Data controls</a></li>
-              <li><a className="transition-colors hover:text-[hsl(var(--foreground))]" href="/settings">Account</a></li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="/settings"
+                >
+                  Privacy
+                </a>
+              </li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="/settings"
+                >
+                  Data controls
+                </a>
+              </li>
+              <li>
+                <a
+                  className="transition-colors hover:text-[hsl(var(--foreground))]"
+                  href="/settings"
+                >
+                  Account
+                </a>
+              </li>
             </ul>
           </div>
         </div>

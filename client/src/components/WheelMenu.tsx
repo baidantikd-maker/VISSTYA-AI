@@ -7,10 +7,22 @@ import OptionWheel from "./ui/option-wheel/OptionWheel";
 
 const WHEEL_ITEMS = [
   { label: "Home", href: "/", description: "What Visstya does & how it works" },
-  { label: "Dashboard", href: "/dashboard", description: "Your verification stats" },
+  {
+    label: "Dashboard",
+    href: "/dashboard",
+    description: "Your verification stats",
+  },
   { label: "Verify", href: "/verify", description: "Analyze a new claim" },
-  { label: "History", href: "/history", description: "Past reports & evidence" },
-  { label: "Settings", href: "/settings", description: "Profile, privacy & data" },
+  {
+    label: "History",
+    href: "/history",
+    description: "Past reports & evidence",
+  },
+  {
+    label: "Settings",
+    href: "/settings",
+    description: "Profile, privacy & data",
+  },
 ];
 
 function activeIndexFor(location: string): number {
@@ -106,9 +118,9 @@ export function WheelMenu({
           <div className="h-[360px] w-full">
             <OptionWheel
               key={activeIndexFor(location)}
-              items={WHEEL_ITEMS.map((i) => i.label)}
+              items={WHEEL_ITEMS.map(i => i.label)}
               defaultSelected={selected}
-              onChange={(index) => setSelected(index)}
+              onChange={index => setSelected(index)}
               textColor="#a6a6a6"
               activeColor="#ffffff"
               side="left"

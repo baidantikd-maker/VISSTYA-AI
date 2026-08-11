@@ -81,17 +81,13 @@
       "compositePrimaryKeys": {
         "users_id": {
           "name": "users_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {
         "users_openId_unique": {
           "name": "users_openId_unique",
-          "columns": [
-            "openId"
-          ]
+          "columns": ["openId"]
         }
       },
       "checkConstraint": {}
@@ -268,17 +264,13 @@
       "compositePrimaryKeys": {
         "verification_reports_id": {
           "name": "verification_reports_id",
-          "columns": [
-            "id"
-          ]
+          "columns": ["id"]
         }
       },
       "uniqueConstraints": {
         "verification_reports_shareToken_unique": {
           "name": "verification_reports_shareToken_unique",
-          "columns": [
-            "shareToken"
-          ]
+          "columns": ["shareToken"]
         }
       },
       "checkConstraint": {}

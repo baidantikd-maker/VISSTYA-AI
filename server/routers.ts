@@ -7,6 +7,16 @@ import { runTrustEngine } from "./verification";
 import * as db from "./db";
 import { nanoid } from "nanoid";
 import { parseExifFromUrl } from "./_core/exifParser";
+import { storageCreatePresignedUploadUrl } from "./storage";
+
+const UPLOAD_FOLDER = {
+  "image/": "uploads/images",
+  "video/": "uploads/videos",
+} as const;
+
+function sanitizeFileName(fileName: string): string {
+  return fileName.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120);
+}
 
 export const appRouter = router({
   system: systemRouter,
@@ -66,10 +76,23 @@ export const appRouter = router({
             evidenceScore: String(result.evidence.score) as any,
             totalScore: String(result.totalScore) as any,
             statusBand: result.statusBand,
-            metadataFindings: { ...result.metadata.details, findings: result.metadata.findings },
-            visionFindings: { ...result.vision.details, findings: result.vision.findings },
-            weatherFindings: { ...result.weather.details, findings: result.weather.findings, isNotRequired: result.weather.isNotRequired },
-            evidenceFindings: { ...result.evidence.details, findings: result.evidence.findings },
+            metadataFindings: {
+              ...result.metadata.details,
+              findings: result.metadata.findings,
+            },
+            visionFindings: {
+              ...result.vision.details,
+              findings: result.vision.findings,
+            },
+            weatherFindings: {
+              ...result.weather.details,
+              findings: result.weather.findings,
+              isNotRequired: result.weather.isNotRequired,
+            },
+            evidenceFindings: {
+              ...result.evidence.details,
+              findings: result.evidence.findings,
+            },
             summary: result.summary,
             shareToken,
             isPublic: "false",
@@ -78,7 +101,10 @@ export const appRouter = router({
           return report;
         } catch (error) {
           console.error("Verification error:", error);
-          throw new Error("Verification failed: " + (error instanceof Error ? error.message : "Unknown error"));
+          throw new Error(
+            "Verification failed: " +
+              (error instanceof Error ? error.message : "Unknown error")
+          );
         }
       }),
 
@@ -110,7 +136,9 @@ export const appRouter = router({
     getPublic: publicProcedure
       .input(z.object({ shareToken: z.string() }))
       .query(async ({ input }) => {
-        const report = await db.getVerificationReportByShareToken(input.shareToken);
+        const report = await db.getVerificationReportByShareToken(
+          input.shareToken
+        );
         if (!report || report.isPublic === "false") return null;
         return report;
       }),
@@ -125,7 +153,9 @@ export const appRouter = router({
         if (!report || report.userId !== ctx.user.id) {
           throw new Error("Report not found or unauthorized");
         }
-        return await db.updateVerificationReport(input.id, { isPublic: "true" });
+        return await db.updateVerificationReport(input.id, {
+          isPublic: "true",
+        });
       }),
 
     /**
@@ -138,13 +168,55 @@ export const appRouter = router({
         if (!report || report.userId !== ctx.user.id) {
           throw new Error("Report not found or unauthorized");
         }
-        return await db.updateVerificationReport(input.id, { isPublic: "false" });
+        return await db.updateVerificationReport(input.id, {
+          isPublic: "false",
+        });
       }),
 
     parseExif: protectedProcedure
       .input(z.object({ mediaUrl: z.string().url() }))
       .query(async ({ input }) => {
         return await parseExifFromUrl(input.mediaUrl);
+      }),
+  }),
+
+  upload: router({
+    /**
+     * Get a presigned PUT URL so the browser can upload media directly to
+     * object storage (S3-compatible or Supabase Storage).
+     */
+    presignUrl: protectedProcedure
+      .input(
+        z.object({
+          fileName: z.string().min(1).max(255),
+          contentType: z.string().min(1).max(200),
+          expiresInSeconds: z.number().int().min(60).max(86400).default(3600),
+        })
+      )
+      .mutation(async ({ input }) => {
+        const prefix = input.contentType.startsWith("video/")
+          ? UPLOAD_FOLDER["video/"]
+          : UPLOAD_FOLDER["image/"];
+        const relKey = `${prefix}/${Date.now()}-${sanitizeFileName(input.fileName)}`;
+
+        try {
+          const result = await storageCreatePresignedUploadUrl(
+            relKey,
+            input.contentType,
+            input.expiresInSeconds
+          );
+          return {
+            ...result,
+            uploadExpiresIn: input.expiresInSeconds,
+            provider: "s3" as const,
+          };
+        } catch (error) {
+          console.error("Presigned upload error:", error);
+          throw new Error(
+            "Failed to create upload URL: " +
+              (error instanceof Error ? error.message : "Unknown error")
+          );
+        }
       }),
   }),
 });

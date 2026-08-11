@@ -5,7 +5,8 @@ import { useRef, useState, type DragEvent } from "react";
 import type { MediaInfo } from "@/mock/types";
 import { MediaPreview } from "./MediaPreview";
 
-const ACCEPT = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime";
+const ACCEPT =
+  "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/quicktime";
 
 function isVideoFile(name: string): boolean {
   return /\.(mp4|mov|webm|mkv)$/i.test(name);
@@ -83,10 +84,10 @@ export function UploadDropzone({
         tabIndex={0}
         aria-label="Upload media"
         onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => {
+        onKeyDown={e => {
           if (e.key === "Enter" || e.key === " ") inputRef.current?.click();
         }}
-        onDragOver={(e) => {
+        onDragOver={e => {
           e.preventDefault();
           setDragOver(true);
         }}
@@ -114,15 +115,14 @@ export function UploadDropzone({
           <ImagePlus
             className={cn(
               "size-5",
-              isDark
-                ? "text-[hsl(var(--foreground))]"
-                : "text-[#5967A0]"
+              isDark ? "text-[hsl(var(--foreground))]" : "text-[#5967A0]"
             )}
             strokeWidth={1.5}
           />
         </span>
         <p className="mt-4 text-sm font-medium text-[hsl(var(--foreground))]">
-          Drop media here, or <span className="underline underline-offset-4">browse</span>
+          Drop media here, or{" "}
+          <span className="underline underline-offset-4">browse</span>
         </p>
         <p className="mt-1 text-xs text-[hsl(var(--muted))]">
           JPG, PNG, WEBP, GIF, MP4, MOV · up to 100 MB
@@ -134,7 +134,7 @@ export function UploadDropzone({
         type="file"
         accept={ACCEPT}
         className="hidden"
-        onChange={(e) => {
+        onChange={e => {
           const file = e.target.files?.[0];
           if (file) readFile(file);
           e.target.value = "";
@@ -152,8 +152,8 @@ export function UploadDropzone({
           <div className="flex gap-2">
             <input
               value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
-              onKeyDown={(e) => {
+              onChange={e => setUrlInput(e.target.value)}
+              onKeyDown={e => {
                 if (e.key === "Enter") applyUrl();
               }}
               placeholder="Paste a media URL…"
@@ -197,7 +197,8 @@ export function UploadDropzone({
 
       <div className="mt-4 flex items-center gap-2 text-xs text-[hsl(var(--muted))]">
         <FileUp className="size-3.5" />
-        Uploaded media is analyzed in your session and is not stored permanently.
+        Uploaded media is analyzed in your session and is not stored
+        permanently.
       </div>
     </div>
   );

@@ -22,7 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const initials = (user?.name ?? "V")
     .split(" ")
-    .map((p) => p[0])
+    .map((p: string) => p[0])
     .slice(0, 2)
     .join("")
     .toUpperCase();

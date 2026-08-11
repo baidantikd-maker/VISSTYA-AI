@@ -29,32 +29,7 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Mutations
-  const loginMutation = trpc.auth.login.useMutation({
-    onSuccess: (data) => {
-      utils.auth.me.setData(undefined, data.user as any);
-      utils.auth.me.invalidate();
-      toast.success("Welcome back! Signed in successfully.");
-      setLocation(redirectTarget);
-    },
-    onError: (err) => {
-      setErrorMessage(err.message || "Failed to log in. Please check your credentials.");
-    },
-  });
-
-  const signupMutation = trpc.auth.signup.useMutation({
-    onSuccess: (data) => {
-      utils.auth.me.setData(undefined, data.user as any);
-      utils.auth.me.invalidate();
-      toast.success("Account created successfully!");
-      setLocation(redirectTarget);
-    },
-    onError: (err) => {
-      setErrorMessage(err.message || "Failed to create account. Email may already be in use.");
-    },
-  });
-
-  const isLoading = loginMutation.isPending || signupMutation.isPending;
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -66,26 +41,33 @@ export default function Auth() {
       return;
     }
 
-    if (mode === "signup") {
-      if (password.length < 8) {
-        setErrorMessage("Password must be at least 8 characters long.");
-        return;
-      }
-      if (password !== confirmPassword) {
-        setErrorMessage("Passwords do not match.");
-        return;
-      }
-      signupMutation.mutate({
+    setIsSubmitting(true);
+
+    // Mock authentication response
+    setTimeout(() => {
+      const mockUser = {
+        id: Date.now(),
         email: trimmedEmail,
-        password,
-        name: name.trim() || undefined,
-      });
-    } else {
-      loginMutation.mutate({
-        email: trimmedEmail,
-        password,
-      });
-    }
+        name: name.trim() || trimmedEmail.split("@")[0],
+        role: "user",
+        createdAt: new Date().toISOString(),
+      };
+
+      try {
+        localStorage.setItem("mock_auth_user", JSON.stringify(mockUser));
+      } catch {}
+
+      utils.auth.me.setData(undefined, mockUser as any);
+
+      if (mode === "signup") {
+        toast.success(`Account created! Logged in as ${trimmedEmail}`);
+      } else {
+        toast.success(`Welcome back! Logged in as ${trimmedEmail}`);
+      }
+
+      setIsSubmitting(false);
+      setLocation(redirectTarget);
+    }, 400);
   };
 
   const toggleMode = (newMode: "login" | "signup") => {
@@ -305,7 +287,7 @@ export default function Auth() {
 
           <button
             type="submit"
-            disabled={isLoading}
+            disabled={isSubmitting}
             className={cn(
               "w-full h-11 mt-2 inline-flex items-center justify-center gap-2 rounded-xl text-sm font-semibold text-white transition-all duration-200 shadow-lg active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none",
               isDark 
@@ -313,7 +295,7 @@ export default function Auth() {
                 : "bg-gradient-to-r from-[#5967A0] to-[#455288] hover:opacity-90 shadow-indigo-900/20"
             )}
           >
-            {isLoading ? (
+            {isSubmitting ? (
               <>
                 <Loader2 className="size-4 animate-spin" />
                 {mode === "login" ? "Logging in..." : "Creating Account..."}

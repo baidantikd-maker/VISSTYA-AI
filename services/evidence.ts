@@ -194,12 +194,12 @@ export async function analyzeEvidence(
   try {
     const url = new URL(ENV.newsApiUrl);
     url.searchParams.set("q", query);
-    if (!url.searchParams.has("count")) {
-      url.searchParams.set("count", "10");
+    if (!url.searchParams.has("PageSize")) {
+      url.searchParams.set("pageSize", "10");
     }
 
     const headers: Record<string, string> = {
-      "Ocp-Apim-Subscription-Key": ENV.newsApiKey,
+      "X-Api-Key": ENV.newsApiKey,
     };
 
     const result = await fetchJson(url.toString(), headers);
@@ -207,6 +207,8 @@ export async function analyzeEvidence(
     totalArticles = articles.length;
     findings.push(`News search returned ${totalArticles} articles.`);
     confidence += totalArticles > 0 ? 0.2 : 0;
+    console.log("NEWS API URL:", url.toString());
+    console.log("NEWS API RESULT:", result);
 
     const providers = extractProviders(articles);
     matchedTrustedSources = providers.filter(provider =>
